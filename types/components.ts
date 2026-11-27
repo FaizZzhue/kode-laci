@@ -1,5 +1,4 @@
 import type { Snippet, SnippetPayload, VisibilityFilter } from "@/types";
-import type { CabinetDrawerConfig } from "@/types/reactbits";
 
 export type AuthShellProps = {
     eyebrow: string;
@@ -16,7 +15,6 @@ export type SidebarProps = {
     visibility?: VisibilityFilter;
     onVisibilityChange?: (visibility: VisibilityFilter) => void;
     totalSnippets?: number;
-    cabinetDrawers?: readonly CabinetDrawerConfig[];
     language?: string;
     onLanguageChange?: (language: string) => void;
 };

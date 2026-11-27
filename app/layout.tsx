@@ -7,7 +7,6 @@ import { AuthProvider } from "@/components/providers/auth-provider";
 import { MotionProvider } from "@/components/providers/motion-provider";
 import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
-import { FloatingDock } from "@/components/layout/floating-dock";
 import type { ChildrenProps } from "@/types";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -61,9 +60,8 @@ export default function RootLayout({ children }: Readonly<ChildrenProps>) {
                     <MotionProvider>
                         <AuthProvider>
                             <Navbar />
-                            <div className="flex flex-1 flex-col pt-20">{children}</div>
+                            <div className="flex flex-1 flex-col">{children}</div>
                             <Footer />
-                            <FloatingDock />
                         </AuthProvider>
                     </MotionProvider>
                 </ThemeProvider>

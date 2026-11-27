@@ -16,7 +16,7 @@ export function CodeBlockFrame({
     const lineCount = code.split(/\r?\n/).length;
 
     return (
-        <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+        <div className="overflow-hidden rounded-lg border border-border bg-card">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface px-4 py-2.5">
                 <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs text-muted-foreground">
                     <span className="rounded border border-border bg-card px-2 py-0.5 font-semibold text-foreground">

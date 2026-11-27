@@ -4,21 +4,7 @@ import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-    ArrowDown,
-    ArrowRight,
-    Loader2,
-    Search,
-    Sparkles,
-    Terminal,
-    X,
-} from "lucide-react";
-import { LightRays } from "@/components/3d/light-rays";
-import { WorkbenchShowcase } from "@/components/home/workbench-showcase";
-import { BlurText } from "@/components/reactbits/blur-text";
-import { ClickSpark } from "@/components/reactbits/click-spark";
-import { DecryptedText } from "@/components/reactbits/decrypted-text";
-import { Magnet } from "@/components/reactbits/magnet";
+import { ArrowDown, ArrowRight, Loader2, Search, X } from "lucide-react";
 import { SnippetCard } from "@/components/snippets/snippet-card";
 import { Button } from "@/components/ui/button";
 import { QUICK_LANGUAGES, SUPPORTED_LANGUAGES } from "@/constants/languages";
@@ -38,8 +24,10 @@ const Cabinet3DCanvas = dynamic(
     {
         ssr: false,
         loading: () => (
-            <div className="flex h-[320px] w-full items-center justify-center rounded-2xl border border-border bg-card/70 font-mono text-xs text-muted-foreground sm:h-[360px]">
-                menyiapkan kabinet 3d (.glb)...
+            <div className="flex h-full w-full items-center justify-center lg:justify-end lg:pr-[18%]">
+                <span className="font-mono text-xs text-muted-foreground">
+                    menyiapkan instrumen 3d...
+                </span>
             </div>
         ),
     }
@@ -54,7 +42,7 @@ export default function HomePage() {
     const [tag, setTag] = useState("");
     const [page, setPage] = useState(1);
 
-    const debouncedQuery = useDebounce(searchInput.trim(), 280);
+    const debouncedQuery = useDebounce(searchInput.trim(), 260);
     useSlashShortcut(searchInputRef);
 
     const { drawers } = useDrawerCounts(
@@ -72,7 +60,6 @@ export default function HomePage() {
     });
 
     const hasFilters = !!(debouncedQuery || language || tag);
-    const activeDrawer = drawers.find((item) => item.id === language) ?? null;
 
     function handleSelectDrawer(drawerId: string) {
         setLanguage((current) => (current === drawerId ? "" : drawerId));
@@ -88,63 +75,48 @@ export default function HomePage() {
 
     return (
         <main className="flex-1">
-            {/* Viewport Atas: Split Spatial Stage */}
+            {/* Open full-bleed 3D stage — no card wrapper around the WebGL scene */}
             <section className="relative overflow-hidden border-b border-border">
-                <div className="pointer-events-none absolute inset-0 opacity-85">
-                    <LightRays
-                        raysOrigin="top-right"
-                        darkRaysColor="#f59e0b"
-                        lightRaysColor="#d94e1f"
-                        raysSpeed={0.85}
-                        lightSpread={1.15}
-                        rayLength={1.4}
-                        mouseInfluence={0.28}
+                {/* Frameless 3D canvas spans the full viewport width on desktop */}
+                <div className="h-[340px] w-full sm:h-[400px] lg:absolute lg:inset-0 lg:h-full">
+                    <Cabinet3DCanvas
+                        layout="hero"
+                        drawers={drawers}
+                        activeDrawerId={language || null}
+                        onSelectDrawer={handleSelectDrawer}
                     />
                 </div>
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-linear-to-b from-background/30 via-background/70 to-background"
-                />
 
-                <div className="relative z-10 mx-auto grid max-w-container-max items-center gap-8 px-gutter py-10 sm:py-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
-                    {/* Sisi Kiri: HUD Overlay + Command Search Bar */}
-                    <div className="space-y-6">
-                        <div className="inline-flex items-center gap-2 rounded-lg border border-border bg-card/85 px-3 py-1.5 font-mono text-xs text-muted-foreground shadow-2xs backdrop-blur-sm">
-                            <Terminal className="h-3.5 w-3.5 text-primary" />
-                            <DecryptedText
-                                text="spatial code cabinet · fts prefix + /s/slug"
-                                animateOn="view"
-                                speed={28}
-                                className="text-foreground"
-                            />
+                {/* Editorial left overlay; pointer-events-none preserves open drag across the 3D scene */}
+                <div className="pointer-events-none relative z-10 mx-auto flex max-w-container-max flex-col justify-between px-gutter pt-4 pb-8 lg:min-h-[620px] lg:h-[calc(100vh-3.5rem)] lg:max-h-[820px] lg:py-14">
+                    <div className="pointer-events-auto max-w-xl space-y-6 lg:my-auto">
+                        <div className="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+                            <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+                            <span>KODELACI / ARSIP SNIPPET 01—03</span>
                         </div>
 
-                        <h1 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-5xl sm:leading-[1.08]">
-                            <BlurText
-                                text="Arsip snippet taktis dengan laci 3D dan pencarian instan."
-                                delay={40}
-                                animateBy="words"
-                            />
+                        <h1 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-5xl sm:leading-[1.05]">
+                            Satu laci presisi untuk potongan kode yang terus dipakai ulang.
                         </h1>
 
-                        <p className="max-w-xl text-base leading-relaxed text-muted-foreground">
-                            Kelola potongan kode privat, temukan ulang dalam hitungan
-                            milidetik lewat prefix query seperti{" "}
+                        <p className="max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
+                            Simpan draft private, cari cepat lewat prefix kata seperti{" "}
                             <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-xs text-foreground">
                                 reac
                             </code>
-                            , dan bagikan tautan{" "}
+                            , atau bagikan lewat tautan{" "}
                             <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-xs text-foreground">
                                 /s/slug
                             </code>{" "}
-                            dengan syntax highlighting Shiki.
+                            dengan highlight Shiki.
                         </p>
 
-                        {/* Command Search Bar terhubung ke /api/public/snippets */}
-                        <div className="space-y-3 rounded-2xl border border-border bg-card/85 p-3.5 shadow-sm backdrop-blur-md">
+                        {/* Integrated hairline command search strip */}
+                        <div className="space-y-3 pt-1">
                             <div className="relative">
                                 <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                                 <input
+                                    id="command-search-input"
                                     ref={searchInputRef}
                                     type="search"
                                     value={searchInput}
@@ -152,9 +124,9 @@ export default function HomePage() {
                                         setSearchInput(e.target.value);
                                         setPage(1);
                                     }}
-                                    placeholder="Cari judul, deskripsi, atau isi kode (mis. reac, debounce, sql)..."
+                                    placeholder="Cari judul, deskripsi, atau isi kode (mis. reac, sql, debounce)..."
                                     aria-label="Cari code snippet publik"
-                                    className="h-11 w-full rounded-xl border border-input bg-surface/90 pr-16 pl-10 font-mono text-xs text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none sm:text-sm"
+                                    className="h-11 w-full rounded-md border border-input bg-background/90 pr-16 pl-10 font-mono text-xs text-foreground backdrop-blur-sm placeholder:text-muted-foreground/75 focus:border-primary focus:outline-none sm:text-sm"
                                 />
                                 <div className="absolute top-1/2 right-2.5 flex -translate-y-1/2 items-center gap-1.5">
                                     {searchInput && (
@@ -170,14 +142,13 @@ export default function HomePage() {
                                             <X className="h-3.5 w-3.5" />
                                         </button>
                                     )}
-                                    <kbd className="hidden rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline-block">
+                                    <kbd className="hidden rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline-block">
                                         /
                                     </kbd>
                                 </div>
                             </div>
 
-                            {/* Filter Cepat Bahasa */}
-                            <div className="flex flex-wrap items-center gap-1.5">
+                            <div className="flex flex-wrap items-center gap-x-1 gap-y-1 border-b border-border/80 pb-2">
                                 {QUICK_LANGUAGES.map((item) => {
                                     const isActive = language === item.value;
                                     return (
@@ -189,24 +160,24 @@ export default function HomePage() {
                                                 setPage(1);
                                             }}
                                             className={cn(
-                                                "relative rounded-lg px-2.5 py-1 font-mono text-xs font-medium transition-colors",
+                                                "relative px-2.5 py-1 font-mono text-xs transition-colors",
                                                 isActive
-                                                    ? "text-primary-foreground"
-                                                    : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                                                    ? "font-semibold text-foreground"
+                                                    : "text-muted-foreground hover:text-foreground"
                                             )}
                                         >
+                                            <span>{item.label}</span>
                                             {isActive && (
                                                 <motion.span
-                                                    layoutId="hero-quick-lang"
+                                                    layoutId="hero-quick-lang-line"
                                                     transition={{
                                                         type: "spring",
                                                         stiffness: 420,
-                                                        damping: 32,
+                                                        damping: 34,
                                                     }}
-                                                    className="absolute inset-0 rounded-lg bg-foreground dark:bg-primary"
+                                                    className="absolute right-2 -bottom-2 left-2 h-0.5 bg-primary"
                                                 />
                                             )}
-                                            <span className="relative z-10">{item.label}</span>
                                         </button>
                                     );
                                 })}
@@ -214,76 +185,76 @@ export default function HomePage() {
                         </div>
 
                         <div className="flex flex-wrap items-center gap-3 pt-1">
-                            <ClickSpark sparkColor="#f59e0b" sparkCount={10}>
-                                <Magnet magnetStrength={3.2} padding={48}>
-                                    <Link
-                                        href={isAuthenticated ? "/dashboard" : "/register"}
-                                        className="group inline-flex h-11 items-center gap-2 rounded-lg bg-foreground px-5 text-sm font-semibold text-background transition-colors hover:bg-primary hover:text-primary-foreground"
-                                    >
-                                        <span>
-                                            {isAuthenticated
-                                                ? "Buka Laci Saya"
-                                                : "Buat Laci Kode"}
-                                        </span>
-                                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                                    </Link>
-                                </Magnet>
-                            </ClickSpark>
+                            <Link
+                                href={isAuthenticated ? "/dashboard" : "/register"}
+                                className="group inline-flex h-10 items-center gap-2 rounded-md bg-foreground px-4 text-sm font-semibold text-background transition-colors hover:bg-primary hover:text-primary-foreground"
+                            >
+                                <span>
+                                    {isAuthenticated ? "Buka Laci Saya" : "Buat Laci Kode"}
+                                </span>
+                                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                            </Link>
 
                             <a
                                 href="#explore"
-                                className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-card/85 px-5 text-sm font-medium text-foreground backdrop-blur-sm transition-colors hover:bg-accent"
+                                className="inline-flex h-10 items-center gap-2 rounded-md border border-border bg-background/80 px-4 text-sm font-medium text-foreground backdrop-blur-sm transition-colors hover:border-foreground/30"
                             >
-                                <span>Jelajahi Indeks</span>
+                                <span>Indeks Publik</span>
                                 <ArrowDown className="h-3.5 w-3.5 text-muted-foreground" />
                             </a>
                         </div>
                     </div>
 
-                    {/* Sisi Kanan: Interactive 3D Filing Cabinet Stage */}
-                    <div className="relative space-y-3">
-                        <Cabinet3DCanvas
-                            variant="hero"
-                            drawers={drawers}
-                            activeDrawerId={language || null}
-                            onSelectDrawer={handleSelectDrawer}
-                        />
-
-                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card/85 px-4 py-2.5 font-mono text-xs backdrop-blur-sm">
-                            <div className="flex items-center gap-2 text-muted-foreground">
-                                <Sparkles className="h-3.5 w-3.5 text-primary" />
-                                <span>
-                                    {activeDrawer
-                                        ? `Filter laci aktif: ${activeDrawer.label}`
-                                        : "Arahkan kursor untuk mengintip · klik laci untuk filter"}
-                                </span>
-                            </div>
-                            {activeDrawer && (
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setLanguage("");
-                                        setPage(1);
-                                    }}
-                                    className="rounded border border-border bg-surface px-2 py-0.5 text-[11px] font-medium text-foreground transition-colors hover:border-primary/40"
-                                >
-                                    Reset Laci
-                                </button>
-                            )}
+                    {/* Frameless bottom rail synced directly to the 3D cabinet drawers */}
+                    <div className="pointer-events-auto mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-border/70 pt-4 font-mono text-[11px] lg:mt-0">
+                        <div className="flex flex-wrap items-center gap-4">
+                            {drawers.map((drawer) => {
+                                const active = language === drawer.id;
+                                return (
+                                    <button
+                                        key={drawer.id}
+                                        type="button"
+                                        onClick={() => handleSelectDrawer(drawer.id)}
+                                        className={cn(
+                                            "inline-flex items-center gap-2 transition-colors",
+                                            active
+                                                ? "font-semibold text-foreground"
+                                                : "text-muted-foreground hover:text-foreground"
+                                        )}
+                                    >
+                                        <span
+                                            className="h-1.5 w-1.5 rounded-full"
+                                            style={{ backgroundColor: drawer.ledColor }}
+                                        />
+                                        <span>
+                                            {drawer.indexCode} {drawer.shortTitle}
+                                        </span>
+                                        {typeof drawer.count === "number" && (
+                                            <span className="text-muted-foreground">
+                                                ({drawer.count})
+                                            </span>
+                                        )}
+                                    </button>
+                                );
+                            })}
                         </div>
+
+                        <span className="hidden text-muted-foreground sm:inline">
+                            geser untuk putar · klik laci untuk filter
+                        </span>
                     </div>
                 </div>
             </section>
 
-            {/* Viewport Bawah: Public Snippet Grid berbasis TiltedCard */}
+            {/* Architectural Public Snippet Catalogue */}
             <section
                 id="explore"
                 className="mx-auto max-w-container-max px-gutter py-14 sm:py-16"
             >
-                <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+                <div className="mb-8 flex flex-col gap-4 border-b border-border pb-5 md:flex-row md:items-end md:justify-between">
                     <div>
-                        <span className="font-mono text-xs font-medium uppercase tracking-wider text-primary">
-                            {"// INDEKS PUBLIK"}
+                        <span className="font-mono text-[11px] font-medium uppercase tracking-widest text-primary">
+                            INDEKS PUBLIK
                         </span>
                         <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
                             Koleksi Snippet Komunitas
@@ -293,7 +264,7 @@ export default function HomePage() {
                     <div className="flex flex-wrap items-center gap-3">
                         {meta && (
                             <span className="font-mono text-xs text-muted-foreground">
-                                {meta.total} hasil ditemukan
+                                {meta.total} snippet
                             </span>
                         )}
 
@@ -304,7 +275,7 @@ export default function HomePage() {
                                 setPage(1);
                             }}
                             aria-label="Filter bahasa laci publik"
-                            className="h-9 rounded-lg border border-input bg-card px-3 font-mono text-xs text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
+                            className="h-9 rounded-md border border-input bg-card px-3 font-mono text-xs text-foreground focus:border-primary focus:outline-none"
                         >
                             <option value="">Semua Bahasa</option>
                             {SUPPORTED_LANGUAGES.map((item) => (
@@ -319,8 +290,8 @@ export default function HomePage() {
                 {hasFilters && (
                     <div className="mb-6 flex flex-wrap items-center gap-2 font-mono text-xs">
                         {debouncedQuery && (
-                            <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1 text-foreground">
-                                query: &quot;{debouncedQuery}&quot;
+                            <span className="inline-flex items-center gap-1.5 rounded border border-border bg-card px-2.5 py-1 text-foreground">
+                                q: &quot;{debouncedQuery}&quot;
                             </span>
                         )}
                         {language && (
@@ -330,7 +301,7 @@ export default function HomePage() {
                                     setLanguage("");
                                     setPage(1);
                                 }}
-                                className="inline-flex items-center gap-1 rounded-md border border-primary/30 bg-primary/10 px-2.5 py-1 font-medium text-primary"
+                                className="inline-flex items-center gap-1 rounded border border-primary/35 bg-primary/10 px-2.5 py-1 font-medium text-primary"
                             >
                                 lang: {getLanguageLabel(language)}
                                 <X className="h-3 w-3" />
@@ -343,7 +314,7 @@ export default function HomePage() {
                                     setTag("");
                                     setPage(1);
                                 }}
-                                className="inline-flex items-center gap-1 rounded-md border border-primary/30 bg-primary/10 px-2.5 py-1 font-medium text-primary"
+                                className="inline-flex items-center gap-1 rounded border border-primary/35 bg-primary/10 px-2.5 py-1 font-medium text-primary"
                             >
                                 #{tag}
                                 <X className="h-3 w-3" />
@@ -355,27 +326,27 @@ export default function HomePage() {
                             size="xs"
                             onClick={resetAllFilters}
                         >
-                            Reset Semua Filter
+                            Reset Filter
                         </Button>
                     </div>
                 )}
 
                 {isLoading ? (
-                    <div className="flex min-h-52 items-center justify-center rounded-xl border border-border bg-card/60">
+                    <div className="flex min-h-52 items-center justify-center rounded-lg border border-border bg-card/60">
                         <div className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
                             <Loader2 className="h-4 w-4 animate-spin text-primary" />
                             <span>membuka laci publik...</span>
                         </div>
                     </div>
                 ) : error ? (
-                    <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-8 text-center">
+                    <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-8 text-center">
                         <p className="text-sm text-destructive">{error}</p>
                         <Button type="button" variant="outline" size="sm" onClick={refetch}>
                             Coba Lagi
                         </Button>
                     </div>
                 ) : snippets.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-border bg-card/50 p-10 text-center">
+                    <div className="rounded-lg border border-dashed border-border bg-card/40 p-10 text-center">
                         <p className="font-display text-sm font-semibold text-foreground">
                             Tidak ada snippet publik yang cocok.
                         </p>
@@ -435,8 +406,6 @@ export default function HomePage() {
                     </>
                 )}
             </section>
-
-            <WorkbenchShowcase />
         </main>
     );
 }

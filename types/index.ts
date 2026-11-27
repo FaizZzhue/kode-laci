@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import type { DrawerSampleId } from "@/types/reactbits";
 
 export type User = {
     id: string;
@@ -124,27 +123,17 @@ export type LanguageOption = {
     label: string;
 };
 
-export type DrawerSampleTab = {
-    id: DrawerSampleId;
-    filename: string;
-    langLabel: string;
-    slug: string | null;
-    isPublic: boolean;
-    tags: string[];
-    lines: string[];
-};
-
-export type SearchPresetItem = {
-    query: string;
-    matchedBy: string[];
-    resultTitle: string;
-    lang: string;
-};
-
 export type DrawerNavItem = {
     label: string;
     value: VisibilityFilter;
     href: string;
+};
+
+export type NavLinkItem = {
+    label: string;
+    href: string;
+    matchPrefixes: readonly string[];
+    requiresAuth?: boolean;
 };
 
 export type RouteIdParams = {
