@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { DrawerSampleId } from "@/types/reactbits";
 
 export type User = {
     id: string;
@@ -124,7 +125,7 @@ export type LanguageOption = {
 };
 
 export type DrawerSampleTab = {
-    id: string;
+    id: DrawerSampleId;
     filename: string;
     langLabel: string;
     slug: string | null;

@@ -3,35 +3,42 @@
 import { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { Calendar, ExternalLink, GitFork, Globe, Lock, Pencil, Trash2 } from "lucide-react";
-import { getLanguageLabel } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import {
+    Calendar,
+    ChevronDown,
+    ChevronUp,
+    ExternalLink,
+    GitFork,
+    Globe,
+    Lock,
+    Pencil,
+    Trash2,
+} from "lucide-react";
+import { CodeBlockClient } from "@/components/snippets/code-block-client";
+import { CopyButton } from "@/components/snippets/copy-button";
+import { ForkButton } from "@/components/snippets/fork-button";
 import { ShareUrlButton } from "@/components/snippets/share-url-button";
-import { SpotlightCard } from "@/components/reactbits/spotlight-card";
+import { Button } from "@/components/ui/button";
+import { TiltedCard } from "@/components/ui/tilted-card";
+import { formatSnippetDate, getCodePreview, getLanguageLabel } from "@/lib/utils";
 import type { SnippetCardProps } from "@/types/components";
 
-function formatDate(dateString: string): string {
-    try {
-        return new Intl.DateTimeFormat("id-ID", {
-            day: "numeric",
-            month: "short",
-            year: "numeric",
-        }).format(new Date(dateString));
-    } catch {
-        return dateString;
-    }
-}
-
+/**
+ * Interactive tactile TiltedCard for both public exploration and the owner vault.
+ */
 export function SnippetCard({
     snippet,
     mode,
     onDelete,
     isDeleting = false,
     onTagClick,
+    isExpanded = false,
+    onToggleExpand,
     index = 0,
 }: SnippetCardProps) {
     const [confirmingDelete, setConfirmingDelete] = useState(false);
     const publicHref = snippet.slug ? `/s/${snippet.slug}` : null;
+    const codePreview = getCodePreview(snippet.code, 4);
 
     return (
         <motion.div
@@ -40,21 +47,26 @@ export function SnippetCard({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97 }}
             transition={{ duration: 0.24, delay: Math.min(index * 0.035, 0.2) }}
-            whileHover={{ y: -2 }}
+            className="h-full"
         >
-            <SpotlightCard
-                spotlightColor={
-                    snippet.is_public
-                        ? "rgba(15, 118, 110, 0.14)"
-                        : "rgba(217, 78, 31, 0.14)"
-                }
-                className="group flex h-full flex-col justify-between p-5 hover:border-primary/40 hover:shadow-md hover:shadow-black/5 dark:hover:shadow-black/30"
+            <TiltedCard
+                className="h-full"
+                rotateAmplitude={isExpanded ? 0 : 6}
+                scaleOnHover={isExpanded ? 1 : 1.015}
+                glareMaxOpacity={isExpanded ? 0 : 0.16}
             >
-                <article className="relative z-10 flex h-full flex-col justify-between">
+                <article className="group flex h-full flex-col justify-between rounded-xl border border-border/90 bg-card/95 p-5 shadow-sm backdrop-blur-sm transition-colors hover:border-primary/45 hover:shadow-lg hover:shadow-black/5 dark:hover:shadow-black/35">
                     <div>
                         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                             <span className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-2 py-0.5 font-mono text-[11px] font-medium text-foreground">
-                                <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+                                <span
+                                    aria-hidden="true"
+                                    className={`h-1.5 w-1.5 rounded-full ${
+                                        snippet.is_public
+                                            ? "bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.75)]"
+                                            : "bg-amber-500 shadow-[0_0_6px_rgba(245,158,11,0.75)]"
+                                    }`}
+                                />
                                 {getLanguageLabel(snippet.language)}
                             </span>
 
@@ -70,10 +82,10 @@ export function SnippetCard({
                                 )}
                                 {mode === "owner" && (
                                     <span
-                                        className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-medium ${
+                                        className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-medium ${
                                             snippet.is_public
-                                                ? "bg-accent-code/10 text-accent-code"
-                                                : "bg-secondary text-muted-foreground"
+                                                ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                                                : "border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-300"
                                         }`}
                                     >
                                         {snippet.is_public ? (
@@ -100,6 +112,14 @@ export function SnippetCard({
                                 >
                                     {snippet.title}
                                 </Link>
+                            ) : onToggleExpand ? (
+                                <button
+                                    type="button"
+                                    onClick={() => onToggleExpand(snippet.id)}
+                                    className="text-left transition-colors group-hover:text-primary"
+                                >
+                                    {snippet.title}
+                                </button>
                             ) : (
                                 <Link
                                     href={`/snippets/${snippet.id}/edit`}
@@ -110,9 +130,15 @@ export function SnippetCard({
                             )}
                         </h3>
 
-                        <p className="mb-4 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+                        <p className="mb-3.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
                             {snippet.description}
                         </p>
+
+                        {!isExpanded && codePreview && (
+                            <pre className="mb-3.5 max-h-24 overflow-hidden rounded-lg border border-border/80 bg-surface/90 px-3 py-2 font-mono text-[11px] leading-relaxed text-muted-foreground">
+                                <code>{codePreview}</code>
+                            </pre>
+                        )}
 
                         {snippet.tags && snippet.tags.length > 0 && (
                             <div className="mb-4 flex flex-wrap gap-1.5">
@@ -139,7 +165,44 @@ export function SnippetCard({
                         )}
                     </div>
 
-                    <div className="flex min-h-8 items-center justify-between gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
+                    <AnimatePresence initial={false}>
+                        {isExpanded && snippet.code && (
+                            <motion.div
+                                initial={{ opacity: 0, height: 0 }}
+                                animate={{ opacity: 1, height: "auto" }}
+                                exit={{ opacity: 0, height: 0 }}
+                                transition={{ duration: 0.22 }}
+                                className="mb-4 overflow-hidden"
+                            >
+                                <div className="space-y-2.5 pt-1">
+                                    <CodeBlockClient
+                                        code={snippet.code}
+                                        language={snippet.language}
+                                        title={snippet.title}
+                                        isPublic={snippet.is_public}
+                                    />
+                                    <div className="flex flex-wrap items-center justify-end gap-2">
+                                        {publicHref && snippet.is_public && (
+                                            <Button asChild variant="outline" size="xs">
+                                                <Link href={publicHref}>
+                                                    <ExternalLink className="h-3 w-3" />
+                                                    Halaman Publik
+                                                </Link>
+                                            </Button>
+                                        )}
+                                        <Button asChild size="xs">
+                                            <Link href={`/snippets/${snippet.id}/edit`}>
+                                                <Pencil className="h-3 w-3" />
+                                                Edit Snippet
+                                            </Link>
+                                        </Button>
+                                    </div>
+                                </div>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+
+                    <div className="flex min-h-8 flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
                         <div className="flex items-center gap-2 truncate font-mono text-[11px]">
                             {mode === "public" && snippet.author?.username && (
                                 <span className="font-medium text-foreground">
@@ -148,18 +211,30 @@ export function SnippetCard({
                             )}
                             <span className="inline-flex items-center gap-1">
                                 <Calendar className="h-3 w-3" />
-                                {formatDate(snippet.created_at)}
+                                {formatSnippetDate(snippet.created_at)}
                             </span>
                         </div>
 
-                        {mode === "public" && publicHref ? (
-                            <Link
-                                href={publicHref}
-                                className="inline-flex items-center gap-1 font-mono text-xs font-medium text-primary transition-transform hover:translate-x-0.5"
-                            >
-                                <span>buka</span>
-                                <ExternalLink className="h-3 w-3" />
-                            </Link>
+                        {mode === "public" ? (
+                            <div className="flex items-center gap-1">
+                                {snippet.code && <CopyButton text={snippet.code} compact />}
+                                <ForkButton
+                                    snippetId={snippet.id}
+                                    authorUsername={snippet.author?.username}
+                                    compact
+                                />
+                                {publicHref && (
+                                    <Button asChild variant="outline" size="xs">
+                                        <Link
+                                            href={publicHref}
+                                            className="font-mono text-[11px]"
+                                        >
+                                            <span>View</span>
+                                            <ExternalLink className="h-3 w-3" />
+                                        </Link>
+                                    </Button>
+                                )}
+                            </div>
                         ) : (
                             <AnimatePresence mode="wait" initial={false}>
                                 {confirmingDelete && onDelete ? (
@@ -202,17 +277,52 @@ export function SnippetCard({
                                         transition={{ duration: 0.14 }}
                                         className="flex items-center gap-1"
                                     >
+                                        {onToggleExpand && snippet.code && (
+                                            <Button
+                                                type="button"
+                                                variant={isExpanded ? "secondary" : "ghost"}
+                                                size="xs"
+                                                onClick={() => onToggleExpand(snippet.id)}
+                                                className="font-mono text-[11px]"
+                                                aria-expanded={isExpanded}
+                                            >
+                                                {isExpanded ? (
+                                                    <>
+                                                        <ChevronUp className="h-3 w-3" />
+                                                        Tutup
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <ChevronDown className="h-3 w-3" />
+                                                        Baca
+                                                    </>
+                                                )}
+                                            </Button>
+                                        )}
                                         {snippet.is_public && snippet.slug && (
                                             <ShareUrlButton slug={snippet.slug} compact />
                                         )}
                                         {publicHref && (
-                                            <Button asChild variant="ghost" size="icon-xs" title="Buka halaman publik">
-                                                <Link href={publicHref} aria-label="Buka halaman publik snippet">
+                                            <Button
+                                                asChild
+                                                variant="ghost"
+                                                size="icon-xs"
+                                                title="Buka halaman publik"
+                                            >
+                                                <Link
+                                                    href={publicHref}
+                                                    aria-label="Buka halaman publik snippet"
+                                                >
                                                     <ExternalLink className="h-3.5 w-3.5" />
                                                 </Link>
                                             </Button>
                                         )}
-                                        <Button asChild variant="ghost" size="icon-xs" title="Edit snippet">
+                                        <Button
+                                            asChild
+                                            variant="ghost"
+                                            size="icon-xs"
+                                            title="Edit snippet"
+                                        >
                                             <Link
                                                 href={`/snippets/${snippet.id}/edit`}
                                                 aria-label="Edit snippet"
@@ -239,7 +349,7 @@ export function SnippetCard({
                         )}
                     </div>
                 </article>
-            </SpotlightCard>
+            </TiltedCard>
         </motion.div>
     );
 }

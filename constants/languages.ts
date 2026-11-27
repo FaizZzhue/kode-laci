@@ -29,9 +29,8 @@ export const SUPPORTED_LANGUAGES: readonly LanguageOption[] = [
 export const QUICK_LANGUAGES: readonly LanguageOption[] = [
     { value: "", label: "Semua" },
     { value: "typescript", label: "TypeScript" },
-    { value: "javascript", label: "JavaScript" },
-    { value: "python", label: "Python" },
     { value: "sql", label: "SQL" },
+    { value: "python", label: "Python" },
     { value: "go", label: "Go" },
     { value: "bash", label: "Bash" },
 ] as const;

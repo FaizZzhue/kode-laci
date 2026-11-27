@@ -1,4 +1,5 @@
 import type { Snippet, SnippetPayload, VisibilityFilter } from "@/types";
+import type { CabinetDrawerConfig } from "@/types/reactbits";
 
 export type AuthShellProps = {
     eyebrow: string;
@@ -15,18 +16,27 @@ export type SidebarProps = {
     visibility?: VisibilityFilter;
     onVisibilityChange?: (visibility: VisibilityFilter) => void;
     totalSnippets?: number;
+    cabinetDrawers?: readonly CabinetDrawerConfig[];
+    language?: string;
+    onLanguageChange?: (language: string) => void;
 };
 
 export type CodeBlockProps = {
     code: string;
     language: string;
     title?: string;
+    isPublic?: boolean;
+};
+
+export type CodeBlockFrameProps = CodeBlockProps & {
+    highlightedHtml: string | null;
 };
 
 export type CopyButtonProps = {
     text: string;
     label?: string;
     className?: string;
+    compact?: boolean;
 };
 
 export type ShareUrlButtonProps = {
@@ -38,6 +48,7 @@ export type ForkButtonProps = {
     snippetId: string;
     authorUsername?: string | null;
     forkCount?: number;
+    compact?: boolean;
 };
 
 export type SnippetCardProps = {
@@ -46,6 +57,8 @@ export type SnippetCardProps = {
     onDelete?: (id: string) => void;
     isDeleting?: boolean;
     onTagClick?: (slug: string) => void;
+    isExpanded?: boolean;
+    onToggleExpand?: (id: string) => void;
     index?: number;
 };
 

@@ -6,14 +6,19 @@ import { Button } from "@/components/ui/button";
 import { useCopyFeedback } from "@/hooks/use-copy-feedback";
 import type { CopyButtonProps } from "@/types/components";
 
-export function CopyButton({ text, label = "Salin Kode", className }: CopyButtonProps) {
+export function CopyButton({
+    text,
+    label = "Salin Kode",
+    className,
+    compact = false,
+}: CopyButtonProps) {
     const { copied, copy } = useCopyFeedback(1800);
 
     return (
         <Button
             type="button"
-            variant="outline"
-            size="sm"
+            variant={compact ? "ghost" : "outline"}
+            size={compact ? "xs" : "sm"}
             onClick={() => copy(text)}
             className={className}
             aria-label={copied ? "Kode disalin" : label}
@@ -26,10 +31,10 @@ export function CopyButton({ text, label = "Salin Kode", className }: CopyButton
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.85 }}
                         transition={{ duration: 0.15 }}
-                        className="inline-flex items-center gap-1.5 font-mono text-xs text-accent-code"
+                        className="inline-flex items-center gap-1 font-mono text-[11px] text-emerald-600 dark:text-emerald-400"
                     >
-                        <Check className="h-3.5 w-3.5" />
-                        <span>Tersalin</span>
+                        <Check className="h-3 w-3" />
+                        <span>{compact ? "Copied" : "Tersalin"}</span>
                     </motion.span>
                 ) : (
                     <motion.span
@@ -38,10 +43,10 @@ export function CopyButton({ text, label = "Salin Kode", className }: CopyButton
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.85 }}
                         transition={{ duration: 0.15 }}
-                        className="inline-flex items-center gap-1.5 font-mono text-xs"
+                        className="inline-flex items-center gap-1 font-mono text-[11px]"
                     >
-                        <Copy className="h-3.5 w-3.5" />
-                        <span>{label}</span>
+                        <Copy className="h-3 w-3" />
+                        <span>{compact ? "Copy" : label}</span>
                     </motion.span>
                 )}
             </AnimatePresence>

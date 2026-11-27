@@ -1,13 +1,30 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { Code2, Compass, Globe, Lock, Plus } from "lucide-react";
+import { QUICK_LANGUAGES } from "@/constants/languages";
 import { DRAWER_TABS } from "@/constants/navigation";
 import { cn } from "@/lib/utils";
 import type { VisibilityFilter } from "@/types";
 import type { SidebarProps } from "@/types/components";
+
+const Cabinet3DCanvas = dynamic(
+    () =>
+        import("@/components/3d/cabinet-3d-canvas").then(
+            (mod) => mod.Cabinet3DCanvas
+        ),
+    {
+        ssr: false,
+        loading: () => (
+            <div className="flex h-[210px] w-full items-center justify-center rounded-2xl border border-border bg-card/65 font-mono text-xs text-muted-foreground">
+                memuat mini kabinet 3d...
+            </div>
+        ),
+    }
+);
 
 const TAB_ICONS: Record<VisibilityFilter, typeof Code2> = {
     all: Code2,
@@ -19,12 +36,38 @@ export default function Sidebar({
     visibility = "all",
     onVisibilityChange,
     totalSnippets,
+    cabinetDrawers,
+    language = "",
+    onLanguageChange,
 }: SidebarProps) {
     const pathname = usePathname();
+    const isDashboardInteractive =
+        pathname === "/dashboard" && !!onVisibilityChange;
+
+    function handleDrawerSelect(drawerId: string) {
+        if (!onVisibilityChange) return;
+        if (drawerId === "all" || drawerId === "public" || drawerId === "private") {
+            onVisibilityChange(drawerId);
+        }
+    }
 
     return (
-        <aside className="w-full shrink-0 lg:w-60">
+        <aside className="w-full shrink-0 lg:w-72">
             <div className="sticky top-24 space-y-4">
+                {isDashboardInteractive && cabinetDrawers && (
+                    <div className="space-y-2">
+                        <Cabinet3DCanvas
+                            variant="mini"
+                            drawers={cabinetDrawers}
+                            activeDrawerId={visibility}
+                            onSelectDrawer={handleDrawerSelect}
+                        />
+                        <p className="px-1 font-mono text-[11px] text-muted-foreground">
+                            Klik laci 3D untuk memfilter koleksi pribadi Anda.
+                        </p>
+                    </div>
+                )}
+
                 <div className="rounded-xl border border-border bg-card p-3.5">
                     <div className="mb-3 flex items-center justify-between px-1">
                         <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -81,6 +124,34 @@ export default function Sidebar({
                             );
                         })}
                     </nav>
+
+                    {isDashboardInteractive && onLanguageChange && (
+                        <div className="mt-4 border-t border-border pt-3.5">
+                            <span className="mb-2 block px-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                                Laci Bahasa
+                            </span>
+                            <div className="flex flex-wrap gap-1.5">
+                                {QUICK_LANGUAGES.map((item) => {
+                                    const active = language === item.value;
+                                    return (
+                                        <button
+                                            key={item.value || "all-lang"}
+                                            type="button"
+                                            onClick={() => onLanguageChange(item.value)}
+                                            className={cn(
+                                                "rounded-md border px-2 py-1 font-mono text-[11px] transition-colors",
+                                                active
+                                                    ? "border-primary bg-primary text-primary-foreground"
+                                                    : "border-border bg-surface text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                                            )}
+                                        >
+                                            {item.label}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    )}
 
                     <div className="mt-4 space-y-2 border-t border-border pt-3.5">
                         <Link

@@ -113,3 +113,60 @@ export type CardNavSection = {
     accentClass: string;
     requiresAuth?: boolean;
 };
+
+export type TiltedCardProps = {
+    children: ReactNode;
+    className?: string;
+    captionText?: string;
+    rotateAmplitude?: number;
+    scaleOnHover?: number;
+    showTooltip?: boolean;
+    glareMaxOpacity?: number;
+};
+
+export type LightRaysOrigin =
+    | "top-center"
+    | "top-left"
+    | "top-right"
+    | "bottom-center";
+
+export type LightRaysProps = {
+    raysOrigin?: LightRaysOrigin;
+    raysColor?: string;
+    darkRaysColor?: string;
+    lightRaysColor?: string;
+    raysSpeed?: number;
+    lightSpread?: number;
+    rayLength?: number;
+    mouseInfluence?: number;
+    className?: string;
+};
+
+export type DrawerSampleId = "ts" | "sql" | "py";
+
+export type CabinetDrawerNodeName = "drawer_ts" | "drawer_sql" | "drawer_py";
+
+export type CabinetDrawerConfig = {
+    id: string;
+    nodeName: CabinetDrawerNodeName;
+    label: string;
+    badge: string;
+    count?: number;
+    ledColor: string;
+};
+
+export type HoveredDrawerHUD = {
+    drawer: CabinetDrawerConfig;
+    x: number;
+    y: number;
+};
+
+export type DrawerCountMode = "language" | "visibility";
+
+export type Cabinet3DCanvasProps = {
+    drawers: readonly CabinetDrawerConfig[];
+    activeDrawerId: string | null;
+    onSelectDrawer: (id: string) => void;
+    variant?: "hero" | "mini";
+    className?: string;
+};

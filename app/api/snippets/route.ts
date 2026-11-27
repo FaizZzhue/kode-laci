@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
     let query = supabase
         .from("snippets")
         .select(
-            "id, title, description, language, is_public, slug, forked_from, created_at, updated_at",
+            "id, title, description, code, language, is_public, slug, forked_from, created_at, updated_at",
             { count: "exact" }
         )
         .eq("user_id", payload.id);

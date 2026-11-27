@@ -9,7 +9,12 @@ import { useAuth } from "@/hooks/use-auth";
 import { extractApiError, forkSnippet } from "@/lib/snippet-api";
 import type { ForkButtonProps } from "@/types/components";
 
-export function ForkButton({ snippetId, authorUsername, forkCount = 0 }: ForkButtonProps) {
+export function ForkButton({
+    snippetId,
+    authorUsername,
+    forkCount = 0,
+    compact = false,
+}: ForkButtonProps) {
     const router = useRouter();
     const { user, isAuthenticated } = useAuth();
     const [isForking, setIsForking] = useState(false);
@@ -37,32 +42,53 @@ export function ForkButton({ snippetId, authorUsername, forkCount = 0 }: ForkBut
     }
 
     return (
-        <div className="flex flex-col items-end gap-1.5">
+        <div className="flex flex-col items-end gap-1">
             <motion.div whileTap={{ scale: 0.97 }}>
                 <Button
                     type="button"
-                    variant="outline"
-                    size="sm"
+                    variant={compact ? "ghost" : "outline"}
+                    size={compact ? "xs" : "sm"}
                     onClick={handleFork}
                     disabled={isForking || isOwner}
                     title={
-                        isOwner
+                        error ??
+                        (isOwner
                             ? "Tidak dapat melakukan fork snippet milik sendiri"
-                            : "Fork ke laci pribadi"
+                            : "Fork ke laci pribadi")
                     }
+                    className={compact ? "font-mono text-[11px]" : undefined}
                 >
                     {isForking ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        <Loader2 className={compact ? "h-3 w-3 animate-spin" : "h-3.5 w-3.5 animate-spin"} />
                     ) : (
-                        <GitFork className="h-3.5 w-3.5 text-primary" />
+                        <GitFork
+                            className={
+                                compact
+                                    ? "h-3 w-3 text-primary"
+                                    : "h-3.5 w-3.5 text-primary"
+                            }
+                        />
                     )}
-                    <span>{isOwner ? "Milik Anda" : "Fork ke Laci"}</span>
-                    <span className="ml-0.5 rounded bg-secondary px-1.5 py-0.5 font-mono text-[11px] text-secondary-foreground">
-                        {forkCount}
+                    <span>
+                        {isOwner
+                            ? compact
+                                ? "Milikmu"
+                                : "Milik Anda"
+                            : compact
+                              ? "Fork"
+                              : "Fork ke Laci"}
                     </span>
+                    {!compact && (
+                        <span className="ml-0.5 rounded bg-secondary px-1.5 py-0.5 font-mono text-[11px] text-secondary-foreground">
+                            {forkCount}
+                        </span>
+                    )}
                 </Button>
             </motion.div>
-            {error && <p className="text-xs text-destructive">{error}</p>}
+            {error && !compact && <p className="text-xs text-destructive">{error}</p>}
+            {error && compact && (
+                <p className="font-mono text-[10px] text-destructive">{error}</p>
+            )}
         </div>
     );
 }
