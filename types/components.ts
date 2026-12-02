@@ -59,6 +59,8 @@ export type SnippetCardProps = {
     onTagClick?: (slug: string) => void;
     isExpanded?: boolean;
     onToggleExpand?: (id: string) => void;
+    isHighlighted?: boolean;
+    onHoverChange?: (id: string | null) => void;
     index?: number;
 };
 

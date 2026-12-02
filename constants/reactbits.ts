@@ -2,6 +2,8 @@ import type {
     AnatomyModuleConfig,
     CabinetDrawerConfig,
     CabinetDrawerNodeName,
+    CartridgeArtifactMeta,
+    PublicRackItem,
 } from "@/types/reactbits";
 
 export const CABINET_GLB_PATH = "/models/kodelaci-cabinet.glb";
@@ -112,3 +114,43 @@ export const SYSTEM_ANATOMY_MODULES: readonly AnatomyModuleConfig[] = [
 export const DRAWER_OPEN_Z = 0.96;
 export const DRAWER_PEEK_Z = 0.24;
 export const DRAWER_CARDS_LIFT_Y = 0.13;
+
+export const SNIPPET_CARD_SPRING = {
+    stiffness: 260,
+    damping: 26,
+    mass: 0.7,
+} as const;
+
+export const DEFAULT_CARTRIDGE_META: CartridgeArtifactMeta = {
+    title: "KodeLaci Snippet",
+    language: "TypeScript",
+    slugLabel: "draft private",
+    isPublic: false,
+};
+
+export const PUBLIC_RACK_STANDBY_ITEMS: readonly PublicRackItem[] = [
+    {
+        id: "__standby_1",
+        title: "Indeks Publik Siap",
+        language: "typescript",
+        slug: null,
+        authorUsername: null,
+        isPublic: true,
+    },
+    {
+        id: "__standby_2",
+        title: "Pencarian FTS Aktif",
+        language: "sql",
+        slug: null,
+        authorUsername: null,
+        isPublic: true,
+    },
+    {
+        id: "__standby_3",
+        title: "Bagikan via /s/slug",
+        language: "python",
+        slug: null,
+        authorUsername: null,
+        isPublic: true,
+    },
+];

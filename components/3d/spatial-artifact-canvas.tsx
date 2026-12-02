@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { useTheme } from "next-themes";
+import { DEFAULT_CARTRIDGE_META } from "@/constants/reactbits";
 import {
     buildCodeCartridge,
     buildSystemAnatomy,
@@ -31,13 +32,6 @@ type ArtifactRig = {
     shadowMaterial: THREE.ShadowMaterial;
     gridMaterial: THREE.MeshBasicMaterial;
     artifactRoot: THREE.Group;
-};
-
-const DEFAULT_CARTRIDGE_META: CartridgeArtifactMeta = {
-    title: "KodeLaci Snippet",
-    language: "TypeScript",
-    slugLabel: "draft private",
-    isPublic: false,
 };
 
 /**

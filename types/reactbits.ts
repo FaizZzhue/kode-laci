@@ -64,3 +64,27 @@ export type SpatialArtifactCanvasProps = {
     onSelectModule?: (id: AnatomyModuleId) => void;
     className?: string;
 };
+
+export type PublicRackItem = {
+    id: string;
+    title: string;
+    language: string;
+    slug: string | null;
+    authorUsername?: string | null;
+    isPublic: boolean;
+};
+
+export type HoveredRackHUD = {
+    item: PublicRackItem;
+    x: number;
+    y: number;
+};
+
+export type PublicIndexRackCanvasProps = {
+    items: readonly PublicRackItem[];
+    activeItemId: string | null;
+    onHoverItem?: (id: string | null) => void;
+    onSelectItem?: (item: PublicRackItem) => void;
+    isLoading?: boolean;
+    className?: string;
+};
