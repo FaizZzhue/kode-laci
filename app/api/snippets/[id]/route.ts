@@ -5,6 +5,7 @@ import { generateUniqueSlug } from "@/lib/slug";
 import { snippetSchema, uuidSchema } from "@/lib/validations";
 import { errorResponse, mapDatabaseErrorMessage, okResponse } from "@/lib/api-response";
 import { getTagsBySnippetIds, syncSnippetTags } from "@/lib/snippet-tags";
+import { saveSnippetVersionSnapshot } from "@/lib/snippet-versions";
 import type { RouteIdParams } from "@/types";
 
 export async function GET(request: NextRequest, { params }: RouteIdParams) {
@@ -73,7 +74,7 @@ export async function PUT(request: NextRequest, { params }: RouteIdParams) {
 
     const { data: existing, error: existingError } = await supabase
         .from("snippets")
-        .select("id, title, slug")
+        .select("id, title, description, code, language, slug")
         .eq("id", id)
         .eq("user_id", payload.id)
         .maybeSingle();
@@ -90,6 +91,14 @@ export async function PUT(request: NextRequest, { params }: RouteIdParams) {
     const { title, description, code, language, is_public, tags } = validation.data;
 
     try {
+        const hasContentChange =
+            existing.title !== title ||
+            existing.description !== description ||
+            existing.code !== code ||
+            existing.language !== language;
+        if (hasContentChange) {
+            await saveSnippetVersionSnapshot(existing, payload.id);
+        }
         let nextSlug: string | null = null;
         if (is_public) {
             const needsNewSlug = !existing.slug || title !== existing.title;

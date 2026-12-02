@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import Sidebar from "@/components/layout/sidebar";
 import { SnippetForm } from "@/components/snippets/snippet-form";
+import { SnippetVersionHistory } from "@/components/snippets/snippet-version-history";
 import { useMySnippetDetail } from "@/hooks/use-snippets";
 import { extractApiError, updateSnippet } from "@/lib/snippet-api";
 import type { RouteIdParams, SnippetPayload } from "@/types";
@@ -62,6 +63,7 @@ export default function EditSnippetPage({ params }: RouteIdParams) {
     return (
         <main className="flex flex-1 flex-col">
             <SnippetForm
+                key={snippet.updated_at ?? snippet.id}
                 heading="Edit Snippet"
                 subheading="Perbarui judul, bahasa, tag, atau isi kode snippet Anda."
                 publicSlug={snippet.is_public ? snippet.slug : null}
@@ -76,6 +78,11 @@ export default function EditSnippetPage({ params }: RouteIdParams) {
                 submitLabel="Simpan Perubahan"
                 onSubmit={handleUpdate}
                 onCancel={() => router.push("/dashboard")}
+            />
+            <SnippetVersionHistory
+                snippetId={snippet.id}
+                currentCode={snippet.code ?? ""}
+                onRestored={(restored) => setSnippet(restored)}
             />
         </main>
     );
