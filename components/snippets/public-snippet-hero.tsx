@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, Calendar, GitFork, User as UserIcon } from "lucide-react";
 import { SnippetCartridgeStage } from "@/components/3d/snippet-cartridge-stage";
+import { FavoriteButton } from "@/components/snippets/favorite-button";
 import { ForkButton } from "@/components/snippets/fork-button";
 import { ShareUrlButton } from "@/components/snippets/share-url-button";
 import type { PublicSnippetHeroProps } from "@/types/components";
@@ -52,6 +53,7 @@ export function PublicSnippetHero({ snippet, langLabel, formattedDate, lineCount
 
                     <div className="flex flex-wrap items-center gap-2.5">
                         {snippet.slug && <ShareUrlButton slug={snippet.slug} />}
+                        <FavoriteButton snippetId={snippet.id} />
                         <ForkButton snippetId={snippet.id} authorUsername={snippet.author?.username} forkCount={snippet.fork_count} />
                     </div>
 
