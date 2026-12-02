@@ -20,81 +20,17 @@ export function findDrawerNodeName(
     return null;
 }
 
-/**
- * Generates a radial-faded architectural drafting grid texture so the studio floor
- * blends seamlessly into the page background without visible rectangular bounds.
- */
-export function createArchitecturalGridTexture(isDark: boolean): THREE.CanvasTexture {
-    const size = 1024;
-    const canvas = document.createElement("canvas");
-    canvas.width = size;
-    canvas.height = size;
-    const ctx = canvas.getContext("2d");
-
-    if (ctx) {
-        ctx.clearRect(0, 0, size, size);
-
-        const step = 64;
-        ctx.strokeStyle = isDark
-            ? "rgba(255, 255, 255, 0.16)"
-            : "rgba(20, 22, 25, 0.14)";
-        ctx.lineWidth = 1;
-
-        for (let i = 0; i <= size; i += step) {
-            ctx.beginPath();
-            ctx.moveTo(i, 0);
-            ctx.lineTo(i, size);
-            ctx.stroke();
-
-            ctx.beginPath();
-            ctx.moveTo(0, i);
-            ctx.lineTo(size, i);
-            ctx.stroke();
-        }
-
-        // Crosshair ticks at grid intersections
-        ctx.strokeStyle = isDark
-            ? "rgba(245, 158, 11, 0.35)"
-            : "rgba(217, 78, 31, 0.35)";
-        ctx.lineWidth = 1.5;
-        for (let x = step; x < size; x += step * 2) {
-            for (let y = step; y < size; y += step * 2) {
-                ctx.beginPath();
-                ctx.moveTo(x - 5, y);
-                ctx.lineTo(x + 5, y);
-                ctx.moveTo(x, y - 5);
-                ctx.lineTo(x, y + 5);
-                ctx.stroke();
-            }
-        }
-
-        // Smooth radial alpha mask so grid dissolves organically at edges
-        ctx.globalCompositeOperation = "destination-in";
-        const mask = ctx.createRadialGradient(
-            size / 2,
-            size / 2,
-            size * 0.08,
-            size / 2,
-            size / 2,
-            size * 0.48
-        );
-        mask.addColorStop(0, "rgba(0, 0, 0, 1)");
-        mask.addColorStop(0.62, "rgba(0, 0, 0, 0.45)");
-        mask.addColorStop(1, "rgba(0, 0, 0, 0)");
-        ctx.fillStyle = mask;
-        ctx.fillRect(0, 0, size, size);
+export function findDrawerCardsNodeName(object: THREE.Object3D | null): CabinetDrawerNodeName | null {
+    let current: THREE.Object3D | null = object;
+    while (current) {
+        if (current.name === "drawer_ts_cards") return "drawer_ts";
+        if (current.name === "drawer_sql_cards") return "drawer_sql";
+        if (current.name === "drawer_py_cards") return "drawer_py";
+        current = current.parent;
     }
-
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = 4;
-    texture.needsUpdate = true;
-    return texture;
+    return null;
 }
 
-/**
- * Renders crisp high-DPI brushed-label typography directly onto each 3D drawer faceplate.
- */
 export function createDrawerNameplateTexture(
     drawer: CabinetDrawerConfig,
     isDark: boolean,
@@ -115,21 +51,17 @@ export function createDrawerNameplateTexture(
               : "#f4f2ec";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        // Left status accent stripe
         ctx.fillStyle = drawer.ledColor;
         ctx.fillRect(0, 0, 10, canvas.height);
 
-        // Index code badge
         ctx.fillStyle = isDark ? "#71717a" : "#78716c";
         ctx.font = '600 22px "JetBrains Mono", ui-monospace, monospace';
         ctx.fillText(`${drawer.indexCode} //`, 28, 44);
 
-        // Primary drawer title
         ctx.fillStyle = isDark ? "#f4f4f5" : "#141619";
         ctx.font = '700 34px "Space Grotesk", system-ui, sans-serif';
         ctx.fillText(drawer.shortTitle, 114, 48);
 
-        // Live snippet count or status subtitle
         const countLabel =
             typeof drawer.count === "number"
                 ? `${drawer.count} SNIPPET TERINDEKS`
@@ -142,7 +74,6 @@ export function createDrawerNameplateTexture(
         ctx.font = '500 20px "JetBrains Mono", ui-monospace, monospace';
         ctx.fillText(countLabel, 28, 88);
 
-        // Subtle inner border hairline
         ctx.strokeStyle = isActive
             ? drawer.ledColor
             : isDark
@@ -159,9 +90,7 @@ export function createDrawerNameplateTexture(
     return texture;
 }
 
-/**
- * Procedural beveled fallback mirroring the GLB node hierarchy when network fetch fails.
- */
+// Mirrors the GLB node hierarchy so drawer interactions still work if the .glb request fails.
 export function buildProceduralCabinetFallback(
     drawers: readonly CabinetDrawerConfig[],
     isDark: boolean
@@ -335,9 +264,6 @@ export function buildProceduralCabinetFallback(
     return root;
 }
 
-/**
- * Updates cabinet PBR materials, shadow flags, and dynamic nameplate textures on theme/data change.
- */
 export function syncCabinetMaterialsWithTheme(
     cabinetRoot: THREE.Object3D,
     drawers: readonly CabinetDrawerConfig[],

@@ -15,6 +15,7 @@ export type HoveredDrawerHUD = {
     drawer: CabinetDrawerConfig;
     x: number;
     y: number;
+    isPaper?: boolean;
 };
 
 export type DrawerCountMode = "language" | "visibility";
@@ -25,6 +26,8 @@ export type Cabinet3DCanvasProps = {
     drawers: readonly CabinetDrawerConfig[];
     activeDrawerId: string | null;
     onSelectDrawer: (id: string) => void;
+    isPaperRaised?: boolean;
+    onPaperClick?: (drawerId: string) => void;
     layout?: CabinetStageLayout;
     className?: string;
 };

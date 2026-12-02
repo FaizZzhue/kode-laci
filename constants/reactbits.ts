@@ -114,6 +114,8 @@ export const SYSTEM_ANATOMY_MODULES: readonly AnatomyModuleConfig[] = [
 export const DRAWER_OPEN_Z = 0.96;
 export const DRAWER_PEEK_Z = 0.24;
 export const DRAWER_CARDS_LIFT_Y = 0.13;
+export const DRAWER_CARDS_RAISED_Y = 0.62;
+export const DRAWER_CARDS_RAISED_Z = 0.24;
 
 export const SNIPPET_CARD_SPRING = {
     stiffness: 260,

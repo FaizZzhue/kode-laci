@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { createCartridgeLabelTexture } from "@/lib/three-artifacts";
+import { createCartridgeLabelTexture } from "@/lib/three-cartridge";
 import { getLanguageLabel } from "@/lib/utils";
 import type { PublicObjectShape, PublicRackItem } from "@/types/reactbits";
 
@@ -12,19 +12,12 @@ const SHAPE_CYCLE: readonly PublicObjectShape[] = [
     "octa",
 ];
 
-/**
- * Deterministic pseudo-random helper so scattered 3D orbit positions feel organic
- * without causing hydration mismatch or erratic jumps between renders.
- */
+// Deterministic pseudo-random offset prevents hydration drift across renders.
 function seededOffset(seed: number): number {
     const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
     return x - Math.floor(x);
 }
 
-/**
- * Builds an individual interactive 3D snippet object with varied industrial hardware geometry
- * (Cartridge Slab, Dual-Plate Monolith, Machined Hex Prism, or Octa Data Module).
- */
 export function buildRackCartridgeSlot(
     item: PublicRackItem,
     index: number,

@@ -13,17 +13,14 @@ const SpatialArtifactCanvas = dynamic(
         loading: () => (
             <div className="flex h-full w-full items-center justify-center lg:justify-end lg:pr-[18%]">
                 <span className="font-mono text-xs text-muted-foreground">
-                    memuat instrumen 3d...
+                    memuat tampilan 3d...
                 </span>
             </div>
         ),
     }
 );
 
-/**
- * Client boundary wrapper allowing Server Components (such as /s/[slug]) to embed
- * the frameless 3D Code Cartridge without converting the entire route to a Client Component.
- */
+// Client boundary so Server Components (e.g. /s/[slug]) can render the 3D cartridge without going client-only.
 export function SnippetCartridgeStage(props: SpatialArtifactCanvasProps) {
     return <SpatialArtifactCanvas {...props} />;
 }
