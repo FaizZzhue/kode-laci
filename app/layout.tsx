@@ -27,7 +27,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
     title: {
-        default: "KodeLaci — Arsip Code Snippet untuk Developer",
+        default: "KodeLaci",
         template: "%s · KodeLaci",
     },
     description:

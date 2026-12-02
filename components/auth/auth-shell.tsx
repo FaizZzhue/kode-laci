@@ -34,7 +34,7 @@ export function AuthShell({ eyebrow, title, subtitle, mode = "login", children }
             </div>
 
             <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-container-max flex-col justify-between gap-8 px-gutter py-6 lg:min-h-[calc(100vh-7.5rem)] lg:flex-row lg:items-center lg:py-12">
-                <div className="hidden max-w-sm flex-col justify-end space-y-3 self-end pb-4 lg:flex">
+                {/* <div className="hidden max-w-sm flex-col justify-end space-y-3 self-end pb-4 lg:flex">
                     <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
                         <KodeLaciLogo className="h-4 w-4 text-foreground" />
                         <span>KODELACI / VAULT ACCESS</span>
@@ -46,7 +46,7 @@ export function AuthShell({ eyebrow, title, subtitle, mode = "login", children }
                         </code>{" "}
                         + JWT dengan scoping kepemilikan penuh di server.
                     </p>
-                </div>
+                </div> */}
 
                 <motion.div
                     initial={{ opacity: 0, y: 10 }}

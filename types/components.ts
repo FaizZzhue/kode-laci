@@ -174,21 +174,6 @@ export type PublicIndexHeaderProps = {
     onResetFilters: () => void;
 };
 
-export type PublicIndexControlsProps = {
-    snippets: readonly Snippet[];
-    meta: PaginationMeta | null;
-    mode: PublicStageMode;
-    isAutoPlaying: boolean;
-    page: number;
-    safeSliderIndex: number;
-    selectedId: string | null;
-    onStep: (direction: -1 | 1) => void;
-    onToggleAutoPlay: () => void;
-    onToggleSelected: (snippetId: string) => void;
-    onPickIndex: (index: number, snippetId: string) => void;
-    onPageChange: (page: number) => void;
-};
-
 export type DashboardToolbarProps = {
     searchInput: string;
     searchInputRef: React.RefObject<HTMLInputElement | null>;

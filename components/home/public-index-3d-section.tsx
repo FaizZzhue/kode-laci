@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
-import { PublicIndexControls } from "@/components/home/public-index-controls";
 import { PublicIndexHeader } from "@/components/home/public-index-header";
 import { PublicSnippetInspector } from "@/components/home/public-snippet-inspector";
 import { Button } from "@/components/ui/button";
@@ -32,7 +31,6 @@ export function PublicIndex3DSection(props: PublicIndex3DSectionProps) {
     const [mode, setMode] = useState<PublicStageMode>("slider");
     const [sliderIndex, setSliderIndex] = useState(0);
     const [selectedId, setSelectedId] = useState<string | null>(null);
-    const [isAutoPlaying, setIsAutoPlaying] = useState(true);
     const [isStageHovered, setIsStageHovered] = useState(false);
 
     const safeSliderIndex = snippets.length > 0 ? ((sliderIndex % snippets.length) + snippets.length) % snippets.length : 0;
@@ -63,13 +61,13 @@ export function PublicIndex3DSection(props: PublicIndex3DSectionProps) {
     }
 
     useEffect(() => {
-        if (mode !== "slider" || !isAutoPlaying || isStageHovered || selectedId || isLoading || snippets.length <= 1) return;
+        if (mode !== "slider" || isStageHovered || selectedId || isLoading || snippets.length <= 1) return;
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         const timer = window.setInterval(() => {
             setSliderIndex((prev) => (prev + 1) % snippets.length);
         }, 3200);
         return () => window.clearInterval(timer);
-    }, [mode, isAutoPlaying, isStageHovered, selectedId, isLoading, snippets.length]);
+    }, [mode, isStageHovered, selectedId, isLoading, snippets.length]);
 
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
@@ -156,20 +154,17 @@ export function PublicIndex3DSection(props: PublicIndex3DSectionProps) {
                 />
             </div>
 
-            <PublicIndexControls
-                snippets={snippets}
-                meta={meta}
-                mode={mode}
-                isAutoPlaying={isAutoPlaying}
-                page={page}
-                safeSliderIndex={safeSliderIndex}
-                selectedId={selectedId}
-                onStep={stepSlider}
-                onToggleAutoPlay={() => setIsAutoPlaying((prev) => !prev)}
-                onToggleSelected={(id) => setSelectedId((curr) => (curr === id ? null : id))}
-                onPickIndex={(idx, id) => { setSliderIndex(idx); setSelectedId(id); }}
-                onPageChange={(nextPage) => { setSelectedId(null); setSliderIndex(0); onPageChange(nextPage); }}
-            />
+            {/* {meta && meta.totalPages > 1 && (
+                <div className="mx-auto flex max-w-container-max items-center justify-center gap-3 px-gutter py-5 font-mono">
+                    <Button type="button" variant="outline" size="sm" disabled={page <= 1} onClick={() => { setSelectedId(null); setSliderIndex(0); onPageChange(Math.max(1, page - 1)); }}>
+                        Halaman Sebelumnya
+                    </Button>
+                    <span className="text-xs text-muted-foreground">{meta.page} / {meta.totalPages}</span>
+                    <Button type="button" variant="outline" size="sm" disabled={page >= meta.totalPages} onClick={() => { setSelectedId(null); setSliderIndex(0); onPageChange(page + 1); }}>
+                        Halaman Berikutnya
+                    </Button>
+                </div>
+            )} */}
         </section>
     );
 }

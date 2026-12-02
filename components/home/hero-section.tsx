@@ -54,7 +54,7 @@ export function HeroSection(props: HeroSectionProps) {
 
                     <p className="max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
                         Simpan draft private, cari cepat lewat potongan kata seperti{" "}
-                        <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-xs text-foreground">reac</code>
+                        <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-xs text-foreground">react</code>
                         , atau bagikan lewat tautan{" "}
                         <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-xs text-foreground">/s/slug</code>{" "}
                         dengan highlight Shiki.
