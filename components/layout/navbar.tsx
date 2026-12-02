@@ -1,24 +1,43 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { LogOut, Menu, Plus, Search, X } from "lucide-react";
 import { KodeLaciLogo } from "@/components/brand/kodelaci-logo";
+import { CommandSearchModal } from "@/components/layout/command-search-modal";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { PRIMARY_NAV_ITEMS } from "@/constants/navigation";
 import { useAuth } from "@/hooks/use-auth";
-import { cn, getRouteContextLabel } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 export default function Navbar() {
     const { user, isAuthenticated, isLoading, logout } = useAuth();
     const pathname = usePathname();
-    const router = useRouter();
     const [mobileOpen, setMobileOpen] = useState(false);
+    const [searchOpen, setSearchOpen] = useState(false);
 
-    const routeLabel = getRouteContextLabel(pathname);
+    useEffect(() => {
+        const handleKeyDown = (event: KeyboardEvent) => {
+            const target = event.target as HTMLElement | null;
+            const isEditable = target && (
+                target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable
+            );
+            if ((event.key === "k" || event.key === "K") && (event.metaKey || event.ctrlKey)) {
+                event.preventDefault();
+                setSearchOpen((prev) => !prev);
+            } else if (event.key === "/" && !isEditable && !event.metaKey && !event.ctrlKey && !event.altKey) {
+                const pageInput = document.getElementById("command-search-input") as HTMLInputElement | null;
+                if (pageInput) return;
+                event.preventDefault();
+                setSearchOpen(true);
+            }
+        };
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, []);
 
     function handleQuickSearch() {
         setMobileOpen(false);
@@ -28,7 +47,7 @@ export default function Navbar() {
             setTimeout(() => input.focus(), 140);
             return;
         }
-        router.push("/#explore");
+        setSearchOpen(true);
     }
 
     function resolveHref(href: string, requiresAuth?: boolean): string {
@@ -232,6 +251,7 @@ export default function Navbar() {
                     </motion.div>
                 )}
             </AnimatePresence>
+            <CommandSearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
         </header>
     );
 }
