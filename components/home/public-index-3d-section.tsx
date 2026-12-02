@@ -24,8 +24,8 @@ const PublicIndexRackCanvas = dynamic(
 
 export function PublicIndex3DSection(props: PublicIndex3DSectionProps) {
     const {
-        snippets, meta, isLoading, error, debouncedQuery, language, tag, page, hasFilters,
-        onLanguageChange, onTagSelect, onClearTag, onResetFilters, onPageChange, onRefetch,
+        snippets, meta, isLoading, error, debouncedQuery, language, tag, hasFilters,
+        onLanguageChange, onTagSelect, onClearTag, onResetFilters, onRefetch,
     } = props;
 
     const [mode, setMode] = useState<PublicStageMode>("slider");

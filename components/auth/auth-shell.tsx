@@ -2,7 +2,6 @@
 
 import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
-import { KodeLaciLogo } from "@/components/brand/kodelaci-logo";
 import type { AuthShellProps } from "@/types/components";
 
 const SpatialArtifactCanvas = dynamic(
