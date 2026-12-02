@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { BarChart3, Plus, User as UserIcon } from "lucide-react";
+import { BarChart3, FolderHeart, Plus, User as UserIcon, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { DashboardVaultHeroProps } from "@/types/components";
@@ -70,6 +70,18 @@ export function DashboardVaultHero(props: DashboardVaultHeroProps) {
                             <Link href="/snippets/new">
                                 <Plus className="h-4 w-4" />
                                 Simpan Snippet Baru
+                            </Link>
+                        </Button>
+                        <Button asChild variant="outline">
+                            <Link href="/dashboard/collections">
+                                <FolderHeart className="h-4 w-4" />
+                                Koleksi
+                            </Link>
+                        </Button>
+                        <Button asChild variant="outline">
+                            <Link href="/dashboard/teams">
+                                <Users className="h-4 w-4" />
+                                Tim
                             </Link>
                         </Button>
                         <Button asChild variant="outline">

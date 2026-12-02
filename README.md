@@ -164,7 +164,16 @@ Seluruh endpoint mengembalikan format respons terstandar `{ success, message?, d
 | `PUT` | `/api/snippets/:id` | Edit snippet & sinkronkan tags |
 | `DELETE` | `/api/snippets/:id` | Hapus snippet milik user |
 | `POST` | `/api/snippets/:id/fork` | Fork snippet publik milik user lain sebagai draft private |
+| `GET/POST` | `/api/snippets/:id/versions` | Riwayat snapshot versi snippet & pulihkan versi sebelumnya |
 | `POST` | `/api/snippets/import-gist` | Ambil & pratinjau file kode dari GitHub Gist publik |
+| `GET/POST` | `/api/collections` | Daftar & buat folder koleksi snippet milik user |
+| `GET/PUT/DELETE` | `/api/collections/:id` | Isi, ubah, dan hapus koleksi snippet |
+| `POST/DELETE` | `/api/collections/:id/snippets` | Tambah atau keluarkan snippet dari koleksi |
+| `GET/POST/DELETE` | `/api/favorites` | Daftar & toggle snippet favorit milik user |
+| `GET/POST` | `/api/teams` | Daftar & buat Team Workspace |
+| `GET/DELETE` | `/api/teams/:id` | Detail anggota & snippet tim, atau hapus tim (owner) |
+| `POST/DELETE` | `/api/teams/:id/members` | Undang atau keluarkan anggota tim (`editor` / `viewer`) |
+| `POST/DELETE` | `/api/teams/:id/snippets` | Bagikan atau hapus snippet dari Team Workspace |
 | `GET` | `/api/analytics` | Ringkasan statistik, aktivitas bulanan, bahasa, dan tag milik user |
 
 ### Publik (tanpa login)
@@ -189,13 +198,13 @@ Seluruh endpoint mengembalikan format respons terstandar `{ success, message?, d
 - [x] Dark Mode & Shiki Syntax Highlighting
 - [x] Automated Unit Tests
 
-### Upcoming Features (Post-MVP)
+### Post-MVP Features
 - [x] User Profile Page (`/u/[username]`)
 - [x] Import from GitHub Gist
 - [x] Analytics Dashboard (`/dashboard/analytics`)
-- [ ] Collections & Favorites
-- [ ] Snippet Version History
-- [ ] Team Workspace
+- [x] Collections & Favorites (`/dashboard/collections`)
+- [x] Snippet Version History (diff & restore pada `/snippets/[id]/edit`)
+- [x] Team Workspace (`/dashboard/teams`)
 
 ---
 
