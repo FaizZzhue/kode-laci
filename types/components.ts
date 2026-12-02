@@ -1,4 +1,4 @@
-import type { Snippet, SnippetPayload, VisibilityFilter } from "@/types";
+import type { PaginationMeta, Snippet, SnippetPayload, VisibilityFilter } from "@/types";
 import type { VaultLockMode } from "@/types/reactbits";
 
 export type AuthShellProps = {
@@ -72,4 +72,22 @@ export type SnippetFormProps = {
     publicSlug?: string | null;
     onSubmit: (values: SnippetPayload) => Promise<void>;
     onCancel?: () => void;
+};
+
+export type PublicIndex3DSectionProps = {
+    snippets: readonly Snippet[];
+    meta: PaginationMeta | null;
+    isLoading: boolean;
+    error: string | null;
+    debouncedQuery: string;
+    language: string;
+    tag: string;
+    page: number;
+    hasFilters: boolean;
+    onLanguageChange: (language: string) => void;
+    onTagSelect: (slug: string) => void;
+    onClearTag: () => void;
+    onResetFilters: () => void;
+    onPageChange: (page: number) => void;
+    onRefetch: () => void;
 };

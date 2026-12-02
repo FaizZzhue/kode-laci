@@ -65,6 +65,10 @@ export type SpatialArtifactCanvasProps = {
     className?: string;
 };
 
+export type PublicStageMode = "slider" | "orbit";
+
+export type PublicObjectShape = "cartridge" | "prism" | "monolith" | "octa";
+
 export type PublicRackItem = {
     id: string;
     title: string;
@@ -82,9 +86,10 @@ export type HoveredRackHUD = {
 
 export type PublicIndexRackCanvasProps = {
     items: readonly PublicRackItem[];
-    activeItemId: string | null;
-    onHoverItem?: (id: string | null) => void;
-    onSelectItem?: (item: PublicRackItem) => void;
+    selectedItemId: string | null;
+    mode: PublicStageMode;
+    sliderIndex: number;
+    onSelectItem?: (item: PublicRackItem | null) => void;
     isLoading?: boolean;
     className?: string;
 };
