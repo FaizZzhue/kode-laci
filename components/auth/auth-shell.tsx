@@ -1,50 +1,70 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import { KodeLaciLogo } from "@/components/brand/kodelaci-logo";
 import type { AuthShellProps } from "@/types/components";
 
-export function AuthShell({ eyebrow, title, subtitle, children }: AuthShellProps) {
+const SpatialArtifactCanvas = dynamic(
+    () =>
+        import("@/components/3d/spatial-artifact-canvas").then(
+            (mod) => mod.SpatialArtifactCanvas
+        ),
+    {
+        ssr: false,
+        loading: () => (
+            <div className="flex h-full w-full items-center justify-center lg:justify-start lg:pl-[20%]">
+                <span className="font-mono text-xs text-muted-foreground">
+                    menyiapkan kunci 3d...
+                </span>
+            </div>
+        ),
+    }
+);
+
+export function AuthShell({
+    eyebrow,
+    title,
+    subtitle,
+    mode = "login",
+    children,
+}: AuthShellProps) {
     return (
-        <main className="flex flex-1 items-center justify-center px-gutter py-12">
-            <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.24 }}
-                className="grid w-full max-w-4xl overflow-hidden rounded-lg border border-border bg-card lg:grid-cols-[0.92fr_1.08fr]"
-            >
-                <div className="hidden flex-col justify-between border-r border-border bg-surface/65 p-8 lg:flex">
-                    <div className="space-y-6">
-                        <div className="inline-flex items-center gap-2 font-mono text-xs text-muted-foreground">
-                            <KodeLaciLogo className="h-4 w-4 text-foreground" />
-                            <span>KODELACI / VAULT ACCESS</span>
-                        </div>
+        <main className="relative flex flex-1 flex-col justify-center overflow-hidden">
+            {/* Open frameless 3D Vault Security Cylinder on the left studio space */}
+            <div className="h-[240px] w-full sm:h-[280px] lg:absolute lg:inset-0 lg:h-full">
+                <SpatialArtifactCanvas
+                    variant="vault-lock"
+                    align="left"
+                    vaultMode={mode}
+                />
+            </div>
 
-                        <div className="space-y-2.5">
-                            <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">
-                                Simpan sekali. Tarik ulang dalam milidetik.
-                            </h2>
-                            <p className="text-sm leading-relaxed text-muted-foreground">
-                                Laci khusus untuk potongan kode yang terlalu sering dipakai ulang,
-                                namun terlalu ringkas untuk dibuatkan repository baru.
-                            </p>
-                        </div>
+            <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-container-max flex-col justify-between gap-8 px-gutter py-6 lg:min-h-[calc(100vh-7.5rem)] lg:flex-row lg:items-center lg:py-12">
+                {/* Subtle left architectural caption anchored beneath the open 3D vault lock */}
+                <div className="hidden max-w-sm flex-col justify-end space-y-3 self-end pb-4 lg:flex">
+                    <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+                        <KodeLaciLogo className="h-4 w-4 text-foreground" />
+                        <span>KODELACI / VAULT ACCESS</span>
                     </div>
-
-                    <div className="space-y-2 border-t border-border pt-5 font-mono text-xs">
-                        <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                            <span>session.http</span>
-                            <span className="text-led-public">HttpOnly · JWT</span>
-                        </div>
-                        <pre className="overflow-x-auto text-[11px] leading-5 text-foreground">
-                            <code>{`GET /api/snippets?q=reac&visibility=all`}</code>
-                        </pre>
-                    </div>
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                        Sesi dilindungi cookie{" "}
+                        <code className="rounded bg-secondary px-1 py-0.5 font-mono text-[11px] text-foreground">
+                            HttpOnly
+                        </code>{" "}
+                        + JWT dengan scoping kepemilikan penuh di server.
+                    </p>
                 </div>
 
-                <div className="p-6 sm:p-10">
+                {/* Right-aligned architectural form column */}
+                <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.24 }}
+                    className="pointer-events-auto w-full rounded-lg border border-border bg-card/95 p-6 backdrop-blur-sm sm:p-9 lg:ml-auto lg:max-w-[460px]"
+                >
                     <div className="mb-6">
-                        <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-primary">
+                        <span className="font-mono text-[11px] font-medium uppercase tracking-widest text-primary">
                             {eyebrow}
                         </span>
                         <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-foreground">
@@ -54,8 +74,8 @@ export function AuthShell({ eyebrow, title, subtitle, children }: AuthShellProps
                     </div>
 
                     {children}
-                </div>
-            </motion.div>
+                </motion.div>
+            </div>
         </main>
     );
 }

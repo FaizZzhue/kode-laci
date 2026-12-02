@@ -28,3 +28,39 @@ export type Cabinet3DCanvasProps = {
     layout?: CabinetStageLayout;
     className?: string;
 };
+
+export type SpatialArtifactVariant = "cartridge" | "vault-lock" | "anatomy";
+
+export type SpatialArtifactAlign = "right" | "left" | "center";
+
+export type AnatomyModuleId = "fts" | "vault" | "fork";
+
+export type AnatomyModuleConfig = {
+    id: AnatomyModuleId;
+    indexCode: string;
+    title: string;
+    shortLabel: string;
+    description: string;
+    endpoint: string;
+    ledColor: string;
+};
+
+export type CartridgeArtifactMeta = {
+    title: string;
+    language: string;
+    slugLabel: string;
+    isPublic: boolean;
+    subtitle?: string;
+};
+
+export type VaultLockMode = "login" | "register";
+
+export type SpatialArtifactCanvasProps = {
+    variant: SpatialArtifactVariant;
+    align?: SpatialArtifactAlign;
+    cartridgeMeta?: CartridgeArtifactMeta;
+    vaultMode?: VaultLockMode;
+    activeModuleId?: AnatomyModuleId;
+    onSelectModule?: (id: AnatomyModuleId) => void;
+    className?: string;
+};

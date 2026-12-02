@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowDown, ArrowRight, Loader2, Search, X } from "lucide-react";
+import { SystemAnatomySection } from "@/components/home/system-anatomy-section";
 import { SnippetCard } from "@/components/snippets/snippet-card";
 import { Button } from "@/components/ui/button";
 import { QUICK_LANGUAGES, SUPPORTED_LANGUAGES } from "@/constants/languages";
@@ -406,6 +407,8 @@ export default function HomePage() {
                     </>
                 )}
             </section>
+
+            <SystemAnatomySection />
         </main>
     );
 }

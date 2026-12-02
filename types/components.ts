@@ -1,9 +1,11 @@
 import type { Snippet, SnippetPayload, VisibilityFilter } from "@/types";
+import type { VaultLockMode } from "@/types/reactbits";
 
 export type AuthShellProps = {
     eyebrow: string;
     title: string;
     subtitle: string;
+    mode?: VaultLockMode;
     children: React.ReactNode;
 };
 
@@ -63,6 +65,9 @@ export type SnippetCardProps = {
 export type SnippetFormProps = {
     initialValues?: Partial<SnippetPayload>;
     submitLabel: string;
+    heading?: string;
+    subheading?: string;
+    publicSlug?: string | null;
     onSubmit: (values: SnippetPayload) => Promise<void>;
     onCancel?: () => void;
 };

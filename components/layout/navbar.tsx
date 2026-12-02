@@ -59,11 +59,6 @@ export default function Navbar() {
                         </span>
                     </Link>
 
-                    <span className="hidden items-center gap-1.5 border-l border-border pl-4 font-mono text-[11px] text-muted-foreground lg:inline-flex">
-                        <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                        {routeLabel}
-                    </span>
-
                     <nav
                         aria-label="Navigasi utama"
                         className="hidden items-center gap-1 border-l border-border pl-4 md:flex"

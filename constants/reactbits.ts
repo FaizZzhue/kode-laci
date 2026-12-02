@@ -1,4 +1,8 @@
-import type { CabinetDrawerConfig, CabinetDrawerNodeName } from "@/types/reactbits";
+import type {
+    AnatomyModuleConfig,
+    CabinetDrawerConfig,
+    CabinetDrawerNodeName,
+} from "@/types/reactbits";
 
 export const CABINET_GLB_PATH = "/models/kodelaci-cabinet.glb";
 
@@ -68,6 +72,39 @@ export const DASHBOARD_CABINET_DRAWERS: readonly CabinetDrawerConfig[] = [
         label: "Draft Private",
         shortTitle: "PRIVATE",
         badge: "PVT",
+        ledColor: "#f59e0b",
+    },
+];
+
+export const SYSTEM_ANATOMY_MODULES: readonly AnatomyModuleConfig[] = [
+    {
+        id: "fts",
+        indexCode: "01",
+        title: "Pencarian Parsial Full-Text",
+        shortLabel: "FTS PREFIX INDEX",
+        description:
+            "Ketik potongan kata seperti reac atau deb — indeks PostgreSQL tsvector, substring judul/kode, dan tag bekerja serentak.",
+        endpoint: "GET /api/public/snippets?q=reac",
+        ledColor: "#d94e1f",
+    },
+    {
+        id: "vault",
+        indexCode: "02",
+        title: "Laci Private & Tautan /s/slug",
+        shortLabel: "VAULT & SLUG ROUTER",
+        description:
+            "Simpan kode sensitif sebagai draft private tanpa slug, atau terbitkan instan dengan URL unik /s/slug dan highlight Shiki.",
+        endpoint: "GET /api/public/s/[slug]",
+        ledColor: "#10b981",
+    },
+    {
+        id: "fork",
+        indexCode: "03",
+        title: "Fork Sekali Klik ke Draft Pribadi",
+        shortLabel: "FORK ENGINE",
+        description:
+            "Salin snippet publik milik developer lain beserta seluruh tag-nya menjadi draft private di laci Anda tanpa mengubah sumber asli.",
+        endpoint: "POST /api/snippets/[id]/fork",
         ledColor: "#f59e0b",
     },
 ];

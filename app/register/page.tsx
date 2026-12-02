@@ -26,6 +26,7 @@ export default function RegisterPage() {
             eyebrow="Akun Baru"
             title="Buat Laci KodeLaci"
             subtitle="Gratis. Simpan snippet private atau bagikan lewat tautan publik."
+            mode="register"
         >
             {error && (
                 <div

@@ -27,6 +27,7 @@ function LoginForm() {
             eyebrow="Akses Laci"
             title="Masuk ke KodeLaci"
             subtitle="Lanjutkan mengelola snippet private dan publik Anda."
+            mode="login"
         >
             {error && (
                 <div
