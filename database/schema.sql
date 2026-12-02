@@ -173,3 +173,117 @@ ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.snippets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.tags ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.snippet_tags ENABLE ROW LEVEL SECURITY;
+
+-- ============================================================================
+-- 8. Post-MVP: Collections & Favorites
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS public.collections (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id uuid NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+    name varchar(60) NOT NULL,
+    description varchar(240) NOT NULL DEFAULT '',
+    is_public boolean NOT NULL DEFAULT false,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_collections_user_created
+    ON public.collections (user_id, created_at DESC);
+
+DROP TRIGGER IF EXISTS trg_collections_updated_at ON public.collections;
+CREATE TRIGGER trg_collections_updated_at
+    BEFORE UPDATE ON public.collections
+    FOR EACH ROW
+    EXECUTE FUNCTION public.handle_updated_at();
+
+CREATE TABLE IF NOT EXISTS public.collection_snippets (
+    collection_id uuid NOT NULL REFERENCES public.collections(id) ON DELETE CASCADE,
+    snippet_id uuid NOT NULL REFERENCES public.snippets(id) ON DELETE CASCADE,
+    added_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (collection_id, snippet_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_collection_snippets_snippet
+    ON public.collection_snippets (snippet_id);
+
+CREATE TABLE IF NOT EXISTS public.snippet_favorites (
+    user_id uuid NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+    snippet_id uuid NOT NULL REFERENCES public.snippets(id) ON DELETE CASCADE,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, snippet_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_snippet_favorites_user_created
+    ON public.snippet_favorites (user_id, created_at DESC);
+
+-- ============================================================================
+-- 9. Post-MVP: Snippet Version History
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS public.snippet_versions (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    snippet_id uuid NOT NULL REFERENCES public.snippets(id) ON DELETE CASCADE,
+    version_number integer NOT NULL,
+    title varchar(100) NOT NULL,
+    description varchar(500) NOT NULL DEFAULT '',
+    code text NOT NULL,
+    language varchar(30) NOT NULL,
+    created_by uuid NULL REFERENCES public.users(id) ON DELETE SET NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT uq_snippet_versions_number UNIQUE (snippet_id, version_number)
+);
+
+CREATE INDEX IF NOT EXISTS idx_snippet_versions_snippet
+    ON public.snippet_versions (snippet_id, version_number DESC);
+
+-- ============================================================================
+-- 10. Post-MVP: Team Workspace
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS public.teams (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    name varchar(60) NOT NULL,
+    slug varchar(80) NOT NULL UNIQUE,
+    description varchar(240) NOT NULL DEFAULT '',
+    owner_id uuid NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_teams_owner
+    ON public.teams (owner_id, created_at DESC);
+
+DROP TRIGGER IF EXISTS trg_teams_updated_at ON public.teams;
+CREATE TRIGGER trg_teams_updated_at
+    BEFORE UPDATE ON public.teams
+    FOR EACH ROW
+    EXECUTE FUNCTION public.handle_updated_at();
+
+CREATE TABLE IF NOT EXISTS public.team_members (
+    team_id uuid NOT NULL REFERENCES public.teams(id) ON DELETE CASCADE,
+    user_id uuid NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
+    role varchar(20) NOT NULL DEFAULT 'editor' CHECK (role IN ('owner', 'editor', 'viewer')),
+    joined_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (team_id, user_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_team_members_user
+    ON public.team_members (user_id);
+
+CREATE TABLE IF NOT EXISTS public.team_snippets (
+    team_id uuid NOT NULL REFERENCES public.teams(id) ON DELETE CASCADE,
+    snippet_id uuid NOT NULL REFERENCES public.snippets(id) ON DELETE CASCADE,
+    shared_by uuid NULL REFERENCES public.users(id) ON DELETE SET NULL,
+    shared_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (team_id, snippet_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_team_snippets_team
+    ON public.team_snippets (team_id, shared_at DESC);
+
+-- Enable RLS on all Post-MVP tables
+ALTER TABLE public.collections ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.collection_snippets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.snippet_favorites ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.snippet_versions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.teams ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.team_members ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.team_snippets ENABLE ROW LEVEL SECURITY;

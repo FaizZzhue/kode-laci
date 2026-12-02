@@ -60,3 +60,8 @@ export function mapDatabaseErrorMessage(error: unknown, fallback: string): strin
             return fallback;
     }
 }
+
+export function handleDatabaseError(error: unknown, fallback: string, status = 500) {
+    console.error(fallback, error);
+    return errorResponse(mapDatabaseErrorMessage(error, fallback), status);
+}

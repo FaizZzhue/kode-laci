@@ -229,3 +229,52 @@ export type DashboardAnalytics = {
 export type ChildrenProps = {
     children: ReactNode;
 };
+
+export type CollectionItem = {
+    id: string;
+    name: string;
+    description: string;
+    is_public: boolean;
+    created_at: string;
+    updated_at: string;
+    snippet_count: number;
+    snippet_ids: string[];
+};
+
+export type SnippetVersion = {
+    id: string;
+    snippet_id: string;
+    version_number: number;
+    title: string;
+    description: string;
+    code: string;
+    language: string;
+    created_at: string;
+};
+
+export type TeamRole = "owner" | "editor" | "viewer";
+
+export type TeamSummary = {
+    id: string;
+    name: string;
+    slug: string;
+    description: string;
+    owner_id: string;
+    role: TeamRole;
+    member_count: number;
+    snippet_count: number;
+    created_at: string;
+};
+
+export type TeamMember = {
+    user_id: string;
+    username: string;
+    email: string;
+    role: TeamRole;
+    joined_at: string;
+};
+
+export type TeamDetail = TeamSummary & {
+    members: TeamMember[];
+    snippets: Snippet[];
+};
