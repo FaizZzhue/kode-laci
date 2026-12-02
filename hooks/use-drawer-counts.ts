@@ -5,9 +5,6 @@ import { fetchSnippetsList } from "@/lib/snippet-api";
 import type { Snippet } from "@/types";
 import type { CabinetDrawerConfig, DrawerCountMode } from "@/types/reactbits";
 
-/**
- * Fetches an unfiltered snippet index and projects real counts onto 3D cabinet drawers.
- */
 export function useDrawerCounts(
     endpoint: "/public/snippets" | "/snippets",
     baseDrawers: readonly CabinetDrawerConfig[],

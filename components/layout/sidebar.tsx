@@ -14,11 +14,7 @@ const TAB_ICONS: Record<VisibilityFilter, typeof Code2> = {
     private: Lock,
 };
 
-export default function Sidebar({
-    visibility = "all",
-    onVisibilityChange,
-    totalSnippets,
-}: SidebarProps) {
+export default function Sidebar({ visibility = "all", onVisibilityChange, totalSnippets }: SidebarProps) {
     const pathname = usePathname();
 
     return (

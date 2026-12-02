@@ -9,7 +9,7 @@ export default function Footer() {
                     <KodeLaciLogo className="h-4 w-4 text-foreground" />
                     <span className="font-display font-semibold text-foreground">KodeLaci</span>
                     <span className="text-border">/</span>
-                    <span>Arsip snippet presisi untuk developer.</span>
+                    <span>Arsip code snippet untuk developer.</span>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-5 font-mono text-[11px]">

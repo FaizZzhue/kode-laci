@@ -22,16 +22,9 @@ const SpatialArtifactCanvas = dynamic(
     }
 );
 
-export function AuthShell({
-    eyebrow,
-    title,
-    subtitle,
-    mode = "login",
-    children,
-}: AuthShellProps) {
+export function AuthShell({ eyebrow, title, subtitle, mode = "login", children }: AuthShellProps) {
     return (
         <main className="relative flex flex-1 flex-col justify-center overflow-hidden">
-            {/* Open frameless 3D Vault Security Cylinder on the left studio space */}
             <div className="h-[240px] w-full sm:h-[280px] lg:absolute lg:inset-0 lg:h-full">
                 <SpatialArtifactCanvas
                     variant="vault-lock"
@@ -41,7 +34,6 @@ export function AuthShell({
             </div>
 
             <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-container-max flex-col justify-between gap-8 px-gutter py-6 lg:min-h-[calc(100vh-7.5rem)] lg:flex-row lg:items-center lg:py-12">
-                {/* Subtle left architectural caption anchored beneath the open 3D vault lock */}
                 <div className="hidden max-w-sm flex-col justify-end space-y-3 self-end pb-4 lg:flex">
                     <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
                         <KodeLaciLogo className="h-4 w-4 text-foreground" />
@@ -56,7 +48,6 @@ export function AuthShell({
                     </p>
                 </div>
 
-                {/* Right-aligned architectural form column */}
                 <motion.div
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}

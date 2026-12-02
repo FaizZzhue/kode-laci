@@ -9,12 +9,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { extractApiError, forkSnippet } from "@/lib/snippet-api";
 import type { ForkButtonProps } from "@/types/components";
 
-export function ForkButton({
-    snippetId,
-    authorUsername,
-    forkCount = 0,
-    compact = false,
-}: ForkButtonProps) {
+export function ForkButton({ snippetId, authorUsername, forkCount = 0, compact = false }: ForkButtonProps) {
     const router = useRouter();
     const { user, isAuthenticated } = useAuth();
     const [isForking, setIsForking] = useState(false);

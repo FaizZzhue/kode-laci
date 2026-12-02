@@ -63,7 +63,7 @@ export default function EditSnippetPage({ params }: RouteIdParams) {
         <main className="flex flex-1 flex-col">
             <SnippetForm
                 heading="Edit Snippet"
-                subheading="Perubahan judul, bahasa, dan visibilitas tercermin langsung pada kartrid 3D."
+                subheading="Perbarui judul, bahasa, tag, atau isi kode snippet Anda."
                 publicSlug={snippet.is_public ? snippet.slug : null}
                 initialValues={{
                     title: snippet.title,

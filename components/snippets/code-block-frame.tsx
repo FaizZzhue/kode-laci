@@ -2,17 +2,7 @@ import { CopyButton } from "@/components/snippets/copy-button";
 import { getLanguageLabel } from "@/lib/utils";
 import type { CodeBlockFrameProps } from "@/types/components";
 
-/**
- * Shared frame presenting highlighted Shiki HTML (or monospace fallback),
- * language pill, emerald/amber cabinet LED visibility badge, and copy action.
- */
-export function CodeBlockFrame({
-    code,
-    language,
-    title,
-    isPublic,
-    highlightedHtml,
-}: CodeBlockFrameProps) {
+export function CodeBlockFrame({ code, language, title, isPublic, highlightedHtml }: CodeBlockFrameProps) {
     const lineCount = code.split(/\r?\n/).length;
 
     return (

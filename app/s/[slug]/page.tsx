@@ -56,7 +56,6 @@ export default async function PublicSnippetPage({ params }: RouteSlugParams) {
 
     return (
         <main className="flex-1">
-            {/* Open frameless 3D Code Cartridge header stage */}
             <section className="relative overflow-hidden border-b border-border">
                 <div className="h-[240px] w-full sm:h-[280px] lg:absolute lg:inset-0 lg:h-full">
                     <SnippetCartridgeStage
@@ -154,7 +153,6 @@ export default async function PublicSnippetPage({ params }: RouteSlugParams) {
                 </div>
             </section>
 
-            {/* Clean distraction-free Shiki SSR code showcase */}
             <section className="mx-auto w-full max-w-container-max px-gutter py-8 lg:py-10">
                 <CodeBlock
                     code={snippet.code}

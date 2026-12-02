@@ -1,5 +1,5 @@
 import type { PaginationMeta, Snippet, SnippetPayload, VisibilityFilter } from "@/types";
-import type { VaultLockMode } from "@/types/reactbits";
+import type { CabinetDrawerConfig, VaultLockMode } from "@/types/reactbits";
 
 export type AuthShellProps = {
     eyebrow: string;
@@ -90,4 +90,54 @@ export type PublicIndex3DSectionProps = {
     onResetFilters: () => void;
     onPageChange: (page: number) => void;
     onRefetch: () => void;
+};
+
+export type HeroPaperPreviewProps = {
+    isOpen: boolean;
+    language: string;
+    snippet: Snippet | null;
+    currentIndex: number;
+    totalCount: number;
+    isLoading: boolean;
+    onStep: (delta: -1 | 1) => void;
+    onClose: () => void;
+};
+
+export type PublicSnippetInspectorProps = {
+    snippet: Snippet | null;
+    currentIndex: number;
+    totalCount: number;
+    onStep: (delta: -1 | 1) => void;
+    onTagSelect: (slug: string) => void;
+    onClose: () => void;
+};
+
+export type DashboardVaultHeroProps = {
+    username?: string | null;
+    visibility: VisibilityFilter;
+    drawers: readonly CabinetDrawerConfig[];
+    onSelectDrawer: (drawerId: string) => void;
+};
+
+export type SnippetCardActionsProps = {
+    snippet: Snippet;
+    mode: "public" | "owner";
+    publicHref: string | null;
+    isExpanded: boolean;
+    isDeleting: boolean;
+    confirmingDelete: boolean;
+    onToggleExpand?: (id: string) => void;
+    onDelete?: (id: string) => void;
+    onConfirmDeleteChange: (next: boolean) => void;
+};
+
+export type SnippetFormHeaderProps = {
+    heading: string;
+    subheading?: string;
+    title: string;
+    language: string;
+    isPublic: boolean;
+    publicSlug?: string | null;
+    previewSlug: string;
+    lineCount: number;
 };

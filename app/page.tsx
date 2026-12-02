@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowDown, ArrowRight, Search, X } from "lucide-react";
+import { ArrowDown, ArrowRight, X } from "lucide-react";
+import { HeroPaperPreview } from "@/components/home/hero-paper-preview";
 import { PublicIndex3DSection } from "@/components/home/public-index-3d-section";
 import { SystemAnatomySection } from "@/components/home/system-anatomy-section";
 import { QUICK_LANGUAGES } from "@/constants/languages";
@@ -17,17 +18,12 @@ import { usePublicSnippets } from "@/hooks/use-snippets";
 import { cn } from "@/lib/utils";
 
 const Cabinet3DCanvas = dynamic(
-    () =>
-        import("@/components/3d/cabinet-3d-canvas").then(
-            (mod) => mod.Cabinet3DCanvas
-        ),
+    () => import("@/components/3d/cabinet-3d-canvas").then((mod) => mod.Cabinet3DCanvas),
     {
         ssr: false,
         loading: () => (
             <div className="flex h-full w-full items-center justify-center lg:justify-end lg:pr-[18%]">
-                <span className="font-mono text-xs text-muted-foreground">
-                    menyiapkan instrumen 3d...
-                </span>
+                <span className="font-mono text-xs text-muted-foreground">memuat tampilan 3d...</span>
             </div>
         ),
     }
@@ -41,16 +37,13 @@ export default function HomePage() {
     const [language, setLanguage] = useState("");
     const [tag, setTag] = useState("");
     const [page, setPage] = useState(1);
+    const [paperRaised, setPaperRaised] = useState(false);
+    const [paperSnippetIdx, setPaperSnippetIdx] = useState(0);
 
     const debouncedQuery = useDebounce(searchInput.trim(), 260);
     useSlashShortcut(searchInputRef);
 
-    const { drawers } = useDrawerCounts(
-        "/public/snippets",
-        HERO_CABINET_DRAWERS,
-        "language"
-    );
-
+    const { drawers } = useDrawerCounts("/public/snippets", HERO_CABINET_DRAWERS, "language");
     const { snippets, meta, isLoading, error, refetch } = usePublicSnippets({
         q: debouncedQuery || undefined,
         language: language || undefined,
@@ -60,9 +53,24 @@ export default function HomePage() {
     });
 
     const hasFilters = !!(debouncedQuery || language || tag);
+    const activeDrawerSnippets = language
+        ? snippets.filter((item) => item.language.toLowerCase() === language.toLowerCase())
+        : snippets;
+    const safePaperIdx = activeDrawerSnippets.length > 0
+        ? ((paperSnippetIdx % activeDrawerSnippets.length) + activeDrawerSnippets.length) % activeDrawerSnippets.length
+        : 0;
+
+    useEffect(() => {
+        if (!paperRaised) return;
+        const onEsc = (e: KeyboardEvent) => { if (e.key === "Escape") setPaperRaised(false); };
+        window.addEventListener("keydown", onEsc);
+        return () => window.removeEventListener("keydown", onEsc);
+    }, [paperRaised]);
 
     function handleSelectDrawer(drawerId: string) {
         setLanguage((current) => (current === drawerId ? "" : drawerId));
+        setPaperRaised(false);
+        setPaperSnippetIdx(0);
         setPage(1);
     }
 
@@ -70,19 +78,22 @@ export default function HomePage() {
         setSearchInput("");
         setLanguage("");
         setTag("");
+        setPaperRaised(false);
+        setPaperSnippetIdx(0);
         setPage(1);
     }
 
     return (
-        <main className="flex-1">
-            {/* Open full-bleed 3D stage — Hero section preserved untouched */}
-            <section className="relative overflow-hidden border-b border-border">
-                <div className="h-[340px] w-full sm:h-[400px] lg:absolute lg:inset-0 lg:h-full">
+        <main className="flex-1 bg-background">
+            <section className="relative overflow-hidden">
+                <div className="h-[340px] w-full [mask-image:linear-gradient(to_bottom,black_92%,transparent_100%)] sm:h-[400px] lg:absolute lg:inset-0 lg:h-full">
                     <Cabinet3DCanvas
                         layout="hero"
                         drawers={drawers}
                         activeDrawerId={language || null}
                         onSelectDrawer={handleSelectDrawer}
+                        isPaperRaised={paperRaised}
+                        onPaperClick={() => { setPaperRaised((prev) => !prev); setPaperSnippetIdx(0); }}
                     />
                 </div>
 
@@ -90,58 +101,45 @@ export default function HomePage() {
                     <div className="pointer-events-auto max-w-xl space-y-6 lg:my-auto">
                         <div className="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
                             <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                            <span>KODELACI / ARSIP SNIPPET 01—03</span>
+                            <span>kodelaci · arsip snippet</span>
                         </div>
 
                         <h1 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-5xl sm:leading-[1.05]">
-                            Satu laci presisi untuk potongan kode yang terus dipakai ulang.
+                            Simpan dan cari potongan kode yang sering dipakai ulang.
                         </h1>
 
                         <p className="max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
-                            Simpan draft private, cari cepat lewat prefix kata seperti{" "}
-                            <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-xs text-foreground">
-                                reac
-                            </code>
+                            Simpan draft private, cari cepat lewat potongan kata seperti{" "}
+                            <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-xs text-foreground">reac</code>
                             , atau bagikan lewat tautan{" "}
-                            <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-xs text-foreground">
-                                /s/slug
-                            </code>{" "}
+                            <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-xs text-foreground">/s/slug</code>{" "}
                             dengan highlight Shiki.
                         </p>
 
                         <div className="space-y-3 pt-1">
                             <div className="relative">
-                                <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                                {/* <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                                 <input
                                     id="command-search-input"
                                     ref={searchInputRef}
                                     type="search"
                                     value={searchInput}
-                                    onChange={(e) => {
-                                        setSearchInput(e.target.value);
-                                        setPage(1);
-                                    }}
+                                    onChange={(e) => { setSearchInput(e.target.value); setPage(1); }}
                                     placeholder="Cari judul, deskripsi, atau isi kode (mis. reac, sql, debounce)..."
                                     aria-label="Cari code snippet publik"
                                     className="h-11 w-full rounded-md border border-input bg-background/90 pr-16 pl-10 font-mono text-xs text-foreground backdrop-blur-sm placeholder:text-muted-foreground/75 focus:border-primary focus:outline-none sm:text-sm"
-                                />
+                                /> */}
                                 <div className="absolute top-1/2 right-2.5 flex -translate-y-1/2 items-center gap-1.5">
                                     {searchInput && (
                                         <button
                                             type="button"
-                                            onClick={() => {
-                                                setSearchInput("");
-                                                setPage(1);
-                                            }}
+                                            onClick={() => { setSearchInput(""); setPage(1); }}
                                             className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
                                             aria-label="Bersihkan kata kunci"
                                         >
                                             <X className="h-3.5 w-3.5" />
                                         </button>
                                     )}
-                                    <kbd className="hidden rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline-block">
-                                        /
-                                    </kbd>
                                 </div>
                             </div>
 
@@ -152,26 +150,17 @@ export default function HomePage() {
                                         <button
                                             key={item.value || "all"}
                                             type="button"
-                                            onClick={() => {
-                                                setLanguage(item.value);
-                                                setPage(1);
-                                            }}
+                                            onClick={() => { setLanguage(item.value); setPaperRaised(false); setPaperSnippetIdx(0); setPage(1); }}
                                             className={cn(
                                                 "relative px-2.5 py-1 font-mono text-xs transition-colors",
-                                                isActive
-                                                    ? "font-semibold text-foreground"
-                                                    : "text-muted-foreground hover:text-foreground"
+                                                isActive ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground"
                                             )}
                                         >
                                             <span>{item.label}</span>
                                             {isActive && (
                                                 <motion.span
                                                     layoutId="hero-quick-lang-line"
-                                                    transition={{
-                                                        type: "spring",
-                                                        stiffness: 420,
-                                                        damping: 34,
-                                                    }}
+                                                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
                                                     className="absolute right-2 -bottom-2 left-2 h-0.5 bg-primary"
                                                 />
                                             )}
@@ -186,9 +175,7 @@ export default function HomePage() {
                                 href={isAuthenticated ? "/dashboard" : "/register"}
                                 className="group inline-flex h-10 items-center gap-2 rounded-md bg-foreground px-4 text-sm font-semibold text-background transition-colors hover:bg-primary hover:text-primary-foreground"
                             >
-                                <span>
-                                    {isAuthenticated ? "Buka Laci Saya" : "Buat Laci Kode"}
-                                </span>
+                                <span>{isAuthenticated ? "Buka Laci Saya" : "Buat Laci Kode"}</span>
                                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                             </Link>
 
@@ -201,48 +188,21 @@ export default function HomePage() {
                             </a>
                         </div>
                     </div>
-
-                    <div className="pointer-events-auto mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-border/70 pt-4 font-mono text-[11px] lg:mt-0">
-                        <div className="flex flex-wrap items-center gap-4">
-                            {drawers.map((drawer) => {
-                                const active = language === drawer.id;
-                                return (
-                                    <button
-                                        key={drawer.id}
-                                        type="button"
-                                        onClick={() => handleSelectDrawer(drawer.id)}
-                                        className={cn(
-                                            "inline-flex items-center gap-2 transition-colors",
-                                            active
-                                                ? "font-semibold text-foreground"
-                                                : "text-muted-foreground hover:text-foreground"
-                                        )}
-                                    >
-                                        <span
-                                            className="h-1.5 w-1.5 rounded-full"
-                                            style={{ backgroundColor: drawer.ledColor }}
-                                        />
-                                        <span>
-                                            {drawer.indexCode} {drawer.shortTitle}
-                                        </span>
-                                        {typeof drawer.count === "number" && (
-                                            <span className="text-muted-foreground">
-                                                ({drawer.count})
-                                            </span>
-                                        )}
-                                    </button>
-                                );
-                            })}
-                        </div>
-
-                        <span className="hidden text-muted-foreground sm:inline">
-                            geser untuk putar · klik laci untuk filter
-                        </span>
-                    </div>
                 </div>
+
+                {/* Code sheet preview raised when clicking papers inside an open 3D drawer */}
+                <HeroPaperPreview
+                    isOpen={paperRaised}
+                    language={language}
+                    snippet={activeDrawerSnippets[safePaperIdx] ?? null}
+                    currentIndex={safePaperIdx}
+                    totalCount={activeDrawerSnippets.length}
+                    isLoading={isLoading}
+                    onStep={(delta) => setPaperSnippetIdx((i) => i + delta)}
+                    onClose={() => setPaperRaised(false)}
+                />
             </section>
 
-            {/* Full-bleed 3D Public Snippet Explorer (Slider 3D & Floating Orbit + Pick-Up Inspector) */}
             <PublicIndex3DSection
                 snippets={snippets}
                 meta={meta}
@@ -253,18 +213,9 @@ export default function HomePage() {
                 tag={tag}
                 page={page}
                 hasFilters={hasFilters}
-                onLanguageChange={(nextLang) => {
-                    setLanguage(nextLang);
-                    setPage(1);
-                }}
-                onTagSelect={(slug) => {
-                    setTag(slug);
-                    setPage(1);
-                }}
-                onClearTag={() => {
-                    setTag("");
-                    setPage(1);
-                }}
+                onLanguageChange={(nextLang) => { setLanguage(nextLang); setPage(1); }}
+                onTagSelect={(slug) => { setTag(slug); setPage(1); }}
+                onClearTag={() => { setTag(""); setPage(1); }}
                 onResetFilters={resetAllFilters}
                 onPageChange={setPage}
                 onRefetch={refetch}

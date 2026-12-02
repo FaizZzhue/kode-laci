@@ -23,20 +23,15 @@ const SpatialArtifactCanvas = dynamic(
     }
 );
 
-/**
- * Frameless 3D System Anatomy section on the landing page.
- * Clicking any module row or its matching 3D layer slides that module forward along the guide rods.
- */
 export function SystemAnatomySection() {
     const [activeModuleId, setActiveModuleId] = useState<AnatomyModuleId>("fts");
 
     return (
         <section
             id="arsitektur"
-            className="relative overflow-hidden border-t border-border"
+            className="relative overflow-hidden bg-transparent"
         >
-            {/* Open frameless 3D canvas spanning full section width on desktop */}
-            <div className="h-[320px] w-full sm:h-[360px] lg:absolute lg:inset-0 lg:h-full">
+            <div className="h-[320px] w-full [mask-image:linear-gradient(to_bottom,transparent_0%,black_8%,black_92%,transparent_100%)] sm:h-[360px] lg:absolute lg:inset-0 lg:h-full">
                 <SpatialArtifactCanvas
                     variant="anatomy"
                     align="right"
@@ -45,22 +40,21 @@ export function SystemAnatomySection() {
                 />
             </div>
 
-            <div className="pointer-events-none relative z-10 mx-auto max-w-container-max px-gutter py-12 lg:min-h-[540px] lg:py-16">
+            <div className="pointer-events-none relative z-10 mx-auto max-w-container-max px-gutter py-16 lg:min-h-[560px] lg:py-20">
                 <div className="pointer-events-auto max-w-lg space-y-6">
                     <div>
                         <span className="font-mono text-[11px] font-medium uppercase tracking-widest text-primary">
-                            ARSITEKTUR SISTEM
+                            FITUR UTAMA
                         </span>
                         <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                            Tiga modul inti di balik setiap laci kode.
+                            Cara kerja KodeLaci
                         </h2>
                         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                            Pilih modul di bawah atau klik langsung lapisannya pada rakitan 3D
-                            untuk melihat alur kerja nyata KodeLaci.
+                            Pilih modul di bawah atau klik lapisannya pada objek 3D untuk melihat alur setiap fitur.
                         </p>
                     </div>
 
-                    <div className="divide-y divide-border border-y border-border">
+                    <div className="space-y-1">
                         {SYSTEM_ANATOMY_MODULES.map((mod) => {
                             const isActive = activeModuleId === mod.id;
                             return (
@@ -71,8 +65,8 @@ export function SystemAnatomySection() {
                                     className={cn(
                                         "group flex w-full flex-col gap-2 border-l-2 py-4 pl-4 text-left transition-colors",
                                         isActive
-                                            ? "bg-background/75 backdrop-blur-xs"
-                                            : "border-transparent hover:bg-background/45"
+                                            ? "text-foreground"
+                                            : "border-transparent opacity-75 hover:opacity-100"
                                     )}
                                     style={{
                                         borderLeftColor: isActive ? mod.ledColor : "transparent",

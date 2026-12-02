@@ -6,12 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useCopyFeedback } from "@/hooks/use-copy-feedback";
 import type { CopyButtonProps } from "@/types/components";
 
-export function CopyButton({
-    text,
-    label = "Salin Kode",
-    className,
-    compact = false,
-}: CopyButtonProps) {
+export function CopyButton({ text, label = "Salin Kode", className, compact = false }: CopyButtonProps) {
     const { copied, copy } = useCopyFeedback(1800);
 
     return (
