@@ -7,7 +7,7 @@ export async function GET(request: NextRequest) {
     const payload = authGuard(request);
 
     if (!payload) {
-        return errorResponse("Unauthorized", 401);
+        return okResponse(null);
     }
 
     const { data: user, error } = await supabase
@@ -21,9 +21,5 @@ export async function GET(request: NextRequest) {
         return errorResponse("Internal Server Error", 500);
     }
 
-    if (!user) {
-        return errorResponse("User not found", 404);
-    }
-
-    return okResponse(user);
+    return okResponse(user ?? null);
 }

@@ -14,7 +14,7 @@ export function extractApiError(error: unknown, fallback: string): string {
 }
 
 export async function fetchCurrentUser(): Promise<User | null> {
-    const response = await api.get<ApiResponse<User>>("/auth/me");
+    const response = await api.get<ApiResponse<User | null>>("/auth/me");
     return response.data.data ?? null;
 }
 
