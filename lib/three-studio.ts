@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { createArchitecturalGridTexture } from "@/lib/three-grid-texture";
 
 export type StudioSceneOptions = {
     container: HTMLDivElement;
@@ -32,68 +33,10 @@ export type StudioSceneHandle = {
     envRT: THREE.WebGLRenderTarget;
 };
 
-export function createArchitecturalGridTexture(isDark: boolean): THREE.CanvasTexture {
-    const size = 1024;
-    const canvas = document.createElement("canvas");
-    canvas.width = size;
-    canvas.height = size;
-    const ctx = canvas.getContext("2d");
-
-    if (ctx) {
-        ctx.clearRect(0, 0, size, size);
-        const step = 64;
-        ctx.strokeStyle = isDark ? "rgba(255, 255, 255, 0.16)" : "rgba(20, 22, 25, 0.14)";
-        ctx.lineWidth = 1;
-
-        for (let i = 0; i <= size; i += step) {
-            ctx.beginPath();
-            ctx.moveTo(i, 0);
-            ctx.lineTo(i, size);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.moveTo(0, i);
-            ctx.lineTo(size, i);
-            ctx.stroke();
-        }
-
-        ctx.strokeStyle = isDark ? "rgba(245, 158, 11, 0.35)" : "rgba(217, 78, 31, 0.35)";
-        ctx.lineWidth = 1.5;
-        for (let x = step; x < size; x += step * 2) {
-            for (let y = step; y < size; y += step * 2) {
-                ctx.beginPath();
-                ctx.moveTo(x - 5, y);
-                ctx.lineTo(x + 5, y);
-                ctx.moveTo(x, y - 5);
-                ctx.lineTo(x, y + 5);
-                ctx.stroke();
-            }
-        }
-
-        // Radial alpha fade dissolves the floor grid before reaching canvas bounds
-        ctx.globalCompositeOperation = "destination-in";
-        const mask = ctx.createRadialGradient(size / 2, size / 2, size * 0.08, size / 2, size / 2, size * 0.48);
-        mask.addColorStop(0, "rgba(0, 0, 0, 1)");
-        mask.addColorStop(0.62, "rgba(0, 0, 0, 0.45)");
-        mask.addColorStop(1, "rgba(0, 0, 0, 0)");
-        ctx.fillStyle = mask;
-        ctx.fillRect(0, 0, size, size);
-    }
-
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = 4;
-    texture.needsUpdate = true;
-    return texture;
-}
-
 export function createStudioScene(opts: StudioSceneOptions): StudioSceneHandle | null {
     let renderer: THREE.WebGLRenderer;
     try {
-        renderer = new THREE.WebGLRenderer({
-            alpha: true,
-            antialias: true,
-            powerPreference: opts.powerPreference ?? "default",
-        });
+        renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: opts.powerPreference ?? "default" });
     } catch {
         return null;
     }
@@ -166,10 +109,7 @@ export function createStudioScene(opts: StudioSceneOptions): StudioSceneHandle |
 
     const gridSize = opts.gridSize ?? 11.5;
     const gridMaterial = new THREE.MeshBasicMaterial({
-        map: createArchitecturalGridTexture(opts.isDark),
-        transparent: true,
-        opacity: opts.isDark ? 0.58 : 0.7,
-        depthWrite: false,
+        map: createArchitecturalGridTexture(opts.isDark), transparent: true, opacity: opts.isDark ? 0.58 : 0.7, depthWrite: false,
     });
     const gridPlane = new THREE.Mesh(new THREE.PlaneGeometry(gridSize, gridSize), gridMaterial);
     gridPlane.rotation.x = -Math.PI / 2;
@@ -216,7 +156,5 @@ export function disposeStudioScene(studio: StudioSceneHandle, container: HTMLDiv
     studio.envRT.dispose();
     studio.pmremGenerator.dispose();
     studio.renderer.dispose();
-    if (studio.renderer.domElement.parentNode === container) {
-        container.removeChild(studio.renderer.domElement);
-    }
+    if (studio.renderer.domElement.parentNode === container) container.removeChild(studio.renderer.domElement);
 }

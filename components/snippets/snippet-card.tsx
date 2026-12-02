@@ -1,15 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import {
-    AnimatePresence, motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform,
-} from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { Calendar, ExternalLink, GitFork, Globe, Lock, Pencil } from "lucide-react";
 import { CodeBlockClient } from "@/components/snippets/code-block-client";
 import { SnippetCardActions } from "@/components/snippets/snippet-card-actions";
 import { Button } from "@/components/ui/button";
-import { SNIPPET_CARD_SPRING } from "@/constants/reactbits";
+import { useCardTilt } from "@/hooks/use-card-tilt";
 import { cn, formatSnippetDate, getCodePreview, getLanguageLabel } from "@/lib/utils";
 import type { SnippetCardProps } from "@/types/components";
 
@@ -20,35 +18,21 @@ export function SnippetCard(props: SnippetCardProps) {
     } = props;
 
     const [confirmingDelete, setConfirmingDelete] = useState(false);
-    const cardRef = useRef<HTMLDivElement | null>(null);
-    const shouldReduceMotion = useReducedMotion();
+    const {
+        cardRef, shouldReduceMotion, tiltEnabled,
+        rotateX, rotateY, sheenOpacity, sheenBg,
+        handleMouseMove, handleMouseEnter, handleMouseLeave,
+    } = useCardTilt(isExpanded);
 
     const publicHref = snippet.slug ? `/s/${snippet.slug}` : null;
     const codePreview = getCodePreview(snippet.code, 4);
-    const tiltEnabled = !shouldReduceMotion && !isExpanded;
-
-    const mouseX = useMotionValue(0.5);
-    const mouseY = useMotionValue(0.5);
-    const rotateX = useSpring(useTransform(mouseY, [0, 1], [4.5, -4.5]), SNIPPET_CARD_SPRING);
-    const rotateY = useSpring(useTransform(mouseX, [0, 1], [-4.5, 4.5]), SNIPPET_CARD_SPRING);
-    const sheenOpacity = useSpring(0, SNIPPET_CARD_SPRING);
-    const sheenX = useTransform(mouseX, [0, 1], [0, 100]);
-    const sheenY = useTransform(mouseY, [0, 1], [0, 100]);
-    const sheenBg = useMotionTemplate`radial-gradient(280px circle at ${sheenX}% ${sheenY}%, color-mix(in srgb, var(--primary) 11%, transparent), transparent 65%)`;
-
-    function handleMouseMove(event: React.MouseEvent<HTMLDivElement>) {
-        if (!tiltEnabled || !cardRef.current) return;
-        const rect = cardRef.current.getBoundingClientRect();
-        mouseX.set(Math.min(Math.max((event.clientX - rect.left) / (rect.width || 1), 0), 1));
-        mouseY.set(Math.min(Math.max((event.clientY - rect.top) / (rect.height || 1), 0), 1));
-    }
 
     return (
         <div
             ref={cardRef}
             onMouseMove={handleMouseMove}
-            onMouseEnter={() => { onHoverChange?.(snippet.id); if (tiltEnabled) sheenOpacity.set(1); }}
-            onMouseLeave={() => { onHoverChange?.(null); mouseX.set(0.5); mouseY.set(0.5); sheenOpacity.set(0); }}
+            onMouseEnter={() => { onHoverChange?.(snippet.id); handleMouseEnter(); }}
+            onMouseLeave={() => { onHoverChange?.(null); handleMouseLeave(); }}
             className="h-full [perspective:1100px]"
         >
             <motion.article
