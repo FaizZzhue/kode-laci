@@ -58,9 +58,9 @@ export function PublicSnippetInspector(props: PublicSnippetInspectorProps) {
                             <div className="space-y-2">
                                 <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted-foreground">
                                     {snippet.author?.username && (
-                                        <span className="inline-flex items-center gap-1 font-medium text-foreground">
+                                        <Link href={`/u/${snippet.author.username}`} className="inline-flex items-center gap-1 font-medium text-foreground transition-colors hover:text-primary">
                                             <UserIcon className="h-3 w-3" />@{snippet.author.username}
-                                        </span>
+                                        </Link>
                                     )}
                                     <span className="inline-flex items-center gap-1">
                                         <Calendar className="h-3 w-3" />

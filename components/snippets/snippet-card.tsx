@@ -135,7 +135,11 @@ export function SnippetCard(props: SnippetCardProps) {
 
                 <div className="relative z-10 flex min-h-8 flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
                     <div className="flex items-center gap-2.5 truncate font-mono text-[11px]">
-                        {mode === "public" && snippet.author?.username && <span className="font-medium text-foreground">@{snippet.author.username}</span>}
+                        {mode === "public" && snippet.author?.username && (
+                            <Link href={`/u/${snippet.author.username}`} className="font-medium text-foreground transition-colors hover:text-primary">
+                                @{snippet.author.username}
+                            </Link>
+                        )}
                         <span className="inline-flex items-center gap-1"><Calendar className="h-3 w-3" />{formatSnippetDate(snippet.created_at)}</span>
                     </div>
 

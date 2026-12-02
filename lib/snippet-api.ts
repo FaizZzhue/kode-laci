@@ -1,6 +1,8 @@
 import axios from "axios";
 import api from "@/lib/api";
-import type { ApiResponse, Snippet, SnippetFilters, SnippetPayload, User } from "@/types";
+import type {
+    ApiResponse, DashboardAnalytics, GistImportPreview, Snippet, SnippetFilters, SnippetPayload, User,
+} from "@/types";
 
 export function extractApiError(error: unknown, fallback: string): string {
     if (axios.isAxiosError(error)) {
@@ -101,4 +103,20 @@ export async function forkSnippet(id: string): Promise<Snippet> {
         throw new Error("Gagal melakukan fork snippet");
     }
     return response.data.data.snippet;
+}
+
+export async function importGistPreview(url: string): Promise<GistImportPreview> {
+    const response = await api.post<ApiResponse<GistImportPreview>>("/snippets/import-gist", { url });
+    if (!response.data.data) {
+        throw new Error("Gagal membaca GitHub Gist");
+    }
+    return response.data.data;
+}
+
+export async function fetchDashboardAnalytics(): Promise<DashboardAnalytics> {
+    const response = await api.get<ApiResponse<DashboardAnalytics>>("/analytics");
+    if (!response.data.data) {
+        throw new Error("Gagal memuat analitik");
+    }
+    return response.data.data;
 }

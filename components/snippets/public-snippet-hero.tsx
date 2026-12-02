@@ -57,9 +57,9 @@ export function PublicSnippetHero({ snippet, langLabel, formattedDate, lineCount
 
                     <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border/80 pt-4 font-mono text-xs text-muted-foreground">
                         {snippet.author?.username && (
-                            <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                            <Link href={`/u/${snippet.author.username}`} className="inline-flex items-center gap-1.5 font-medium text-foreground transition-colors hover:text-primary">
                                 <UserIcon className="h-3.5 w-3.5 text-muted-foreground" />@{snippet.author.username}
-                            </span>
+                            </Link>
                         )}
                         <span className="inline-flex items-center gap-1.5">
                             <Calendar className="h-3.5 w-3.5" />{formattedDate}

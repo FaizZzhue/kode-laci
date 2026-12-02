@@ -148,6 +148,84 @@ export type RouteSlugParams = {
     }>;
 };
 
+export type RouteUsernameParams = {
+    params: Promise<{
+        username: string;
+    }>;
+};
+
+export type LanguageStat = {
+    language: string;
+    count: number;
+};
+
+export type TagStat = {
+    name: string;
+    slug: string;
+    count: number;
+};
+
+export type PublicProfileData = {
+    user: {
+        username: string;
+        avatar_url: string | null;
+        created_at: string;
+    };
+    stats: {
+        publicCount: number;
+        totalForksReceived: number;
+        languageCount: number;
+        topLanguages: LanguageStat[];
+    };
+    snippets: Snippet[];
+};
+
+export type GistFilePreview = {
+    filename: string;
+    title: string;
+    description: string;
+    language: string;
+    code: string;
+    tags: string[];
+    size: number;
+};
+
+export type GistImportPreview = {
+    gistId: string;
+    htmlUrl: string;
+    ownerLogin: string | null;
+    description: string;
+    files: GistFilePreview[];
+};
+
+export type MonthlyActivityPoint = {
+    month: string;
+    label: string;
+    count: number;
+};
+
+export type DashboardAnalytics = {
+    summary: {
+        totalSnippets: number;
+        publicSnippets: number;
+        privateSnippets: number;
+        forkedByMe: number;
+        totalForksReceived: number;
+        totalLinesOfCode: number;
+        uniqueLanguages: number;
+    };
+    languages: LanguageStat[];
+    topTags: TagStat[];
+    monthlyActivity: MonthlyActivityPoint[];
+    topForkedSnippets: Array<{
+        id: string;
+        title: string;
+        slug: string | null;
+        language: string;
+        forkCount: number;
+    }>;
+};
+
 export type ChildrenProps = {
     children: ReactNode;
 };

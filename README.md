@@ -164,6 +164,8 @@ Seluruh endpoint mengembalikan format respons terstandar `{ success, message?, d
 | `PUT` | `/api/snippets/:id` | Edit snippet & sinkronkan tags |
 | `DELETE` | `/api/snippets/:id` | Hapus snippet milik user |
 | `POST` | `/api/snippets/:id/fork` | Fork snippet publik milik user lain sebagai draft private |
+| `POST` | `/api/snippets/import-gist` | Ambil & pratinjau file kode dari GitHub Gist publik |
+| `GET` | `/api/analytics` | Ringkasan statistik, aktivitas bulanan, bahasa, dan tag milik user |
 
 ### Publik (tanpa login)
 
@@ -171,6 +173,7 @@ Seluruh endpoint mengembalikan format respons terstandar `{ success, message?, d
 |---|---|---|
 | `GET` | `/api/public/snippets` | Jelajah & full-text search snippet publik |
 | `GET` | `/api/public/s/:slug` | Detail snippet publik berdasarkan slug unik |
+| `GET` | `/api/public/u/:username` | Profil publik & koleksi snippet publik milik pengguna |
 
 ---
 
@@ -187,12 +190,12 @@ Seluruh endpoint mengembalikan format respons terstandar `{ success, message?, d
 - [x] Automated Unit Tests
 
 ### Upcoming Features (Post-MVP)
+- [x] User Profile Page (`/u/[username]`)
+- [x] Import from GitHub Gist
+- [x] Analytics Dashboard (`/dashboard/analytics`)
 - [ ] Collections & Favorites
-- [ ] User Profile Page (`/u/[username]`)
 - [ ] Snippet Version History
 - [ ] Team Workspace
-- [ ] Import from GitHub Gist
-- [ ] Analytics Dashboard
 
 ---
 
