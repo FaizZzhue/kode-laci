@@ -11,7 +11,7 @@ export async function getPublicSnippetBySlug(slug: string): Promise<PublicSnippe
     const { data, error } = await supabase
         .from("snippets")
         .select(
-            "id, title, description, code, language, is_public, slug, forked_from, created_at, updated_at, author:users(username, avatar_url)"
+            "id, title, description, code, language, is_public, slug, forked_from, created_at, updated_at, author:users!snippets_user_id_fkey(username, avatar_url)"
         )
         .eq("slug", trimmed)
         .eq("is_public", true)

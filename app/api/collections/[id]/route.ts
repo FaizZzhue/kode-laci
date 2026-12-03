@@ -41,7 +41,7 @@ export async function GET(request: NextRequest, { params }: RouteIdParams) {
 
     const { data: rows, error } = await supabase
         .from("snippets")
-        .select("id, user_id, title, description, code, language, is_public, slug, forked_from, created_at, updated_at, author:users(username, avatar_url)")
+        .select("id, user_id, title, description, code, language, is_public, slug, forked_from, created_at, updated_at, author:users!snippets_user_id_fkey(username, avatar_url)")
         .in("id", snippetIds);
 
     if (error) return handleDatabaseError(error, "Gagal memuat snippet koleksi.");

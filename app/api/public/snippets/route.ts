@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
     let query = supabase
         .from("snippets")
         .select(
-            "id, title, description, code, language, is_public, slug, forked_from, created_at, updated_at, author:users(username, avatar_url)",
+            "id, title, description, code, language, is_public, slug, forked_from, created_at, updated_at, author:users!snippets_user_id_fkey(username, avatar_url)",
             { count: "exact" }
         )
         .eq("is_public", true);

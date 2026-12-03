@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
 
     const { data: rows, error: snErr } = await supabase
         .from("snippets")
-        .select("id, user_id, title, description, code, language, is_public, slug, forked_from, created_at, updated_at, author:users(username, avatar_url)")
+        .select("id, user_id, title, description, code, language, is_public, slug, forked_from, created_at, updated_at, author:users!snippets_user_id_fkey(username, avatar_url)")
         .in("id", ids);
 
     if (snErr) return handleDatabaseError(snErr, "Gagal memuat daftar snippet favorit.");
