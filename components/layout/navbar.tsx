@@ -119,7 +119,7 @@ export default function Navbar() {
                     </nav>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div suppressHydrationWarning className="flex items-center gap-2">
                     <button
                         type="button"
                         onClick={handleQuickSearch}

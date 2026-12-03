@@ -7,6 +7,8 @@ import { resolveSnippetSearchFilter } from "@/lib/snippet-search";
 import { RATE_LIMIT_POLICIES } from "@/constants/limits";
 import { enforceRateLimit } from "@/lib/rate-limit";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(request: NextRequest) {
     const rateLimited = enforceRateLimit(
         request,
