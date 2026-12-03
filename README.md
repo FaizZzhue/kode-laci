@@ -186,28 +186,6 @@ Seluruh endpoint mengembalikan format respons terstandar `{ success, message?, d
 
 ---
 
-## 🚀 Roadmap
-
-### Core MVP
-- [x] Authentication & Authorization (`HttpOnly` JWT Cookie + `authGuard`)
-- [x] Snippet CRUD & Tag System (`tags`, `snippet_tags`)
-- [x] Public & Private Visibility + Slug Sharing (`/s/[slug]`)
-- [x] PostgreSQL Full-Text Search Schema (`tsvector` + GIN Index)
-- [x] Fork Snippet
-- [x] Rate Limiting & Proxy Security Headers
-- [x] Dark Mode & Shiki Syntax Highlighting
-- [x] Automated Unit Tests
-
-### Post-MVP Features
-- [x] User Profile Page (`/u/[username]`)
-- [x] Import from GitHub Gist
-- [x] Analytics Dashboard (`/dashboard/analytics`)
-- [x] Collections & Favorites (`/dashboard/collections`)
-- [x] Snippet Version History (diff & restore pada `/snippets/[id]/edit`)
-- [x] Team Workspace (`/dashboard/teams`)
-
----
-
 ## 📄 License
 
 This project is open source and available under the [MIT License](LICENSE).
