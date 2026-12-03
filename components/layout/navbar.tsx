@@ -18,6 +18,17 @@ export default function Navbar() {
     const pathname = usePathname();
     const [mobileOpen, setMobileOpen] = useState(false);
     const [searchOpen, setSearchOpen] = useState(false);
+    const [activeSection, setActiveSection] = useState<string>("#hero");
+
+    const visibleNavItems = PRIMARY_NAV_ITEMS.filter((item) => !item.requiresAuth || isAuthenticated);
+
+    useEffect(() => {
+        if (pathname !== "/") return;
+        const syncHash = () => setActiveSection(window.location.hash || "#hero");
+        syncHash();
+        window.addEventListener("hashchange", syncHash);
+        return () => window.removeEventListener("hashchange", syncHash);
+    }, [pathname]);
 
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
@@ -50,17 +61,13 @@ export default function Navbar() {
         setSearchOpen(true);
     }
 
-    function resolveHref(href: string, requiresAuth?: boolean): string {
-        if (requiresAuth && !isAuthenticated) {
-            return `/login?redirect=${encodeURIComponent(href)}`;
-        }
-        return href;
-    }
-
     function isItemActive(prefixes: readonly string[]): boolean {
-        return prefixes.some((prefix) =>
-            prefix === "/" ? pathname === "/" : pathname.startsWith(prefix)
-        );
+        return prefixes.some((prefix) => {
+            if (prefix.startsWith("/#")) {
+                return pathname === "/" && activeSection === prefix.slice(1);
+            }
+            return prefix === "/" ? pathname === "/" : pathname.startsWith(prefix);
+        });
     }
 
     return (
@@ -82,12 +89,15 @@ export default function Navbar() {
                         aria-label="Navigasi utama"
                         className="hidden items-center gap-1 border-l border-border pl-4 md:flex"
                     >
-                        {PRIMARY_NAV_ITEMS.map((item) => {
+                        {visibleNavItems.map((item) => {
                             const active = isItemActive(item.matchPrefixes);
                             return (
                                 <Link
                                     key={item.href}
-                                    href={resolveHref(item.href, item.requiresAuth)}
+                                    href={item.href}
+                                    onClick={() => {
+                                        if (item.href.startsWith("/#")) setActiveSection(item.href.slice(1));
+                                    }}
                                     className={cn(
                                         "relative px-3 py-1.5 text-xs font-medium transition-colors",
                                         active
@@ -117,10 +127,6 @@ export default function Navbar() {
                         title="Fokus ke pencarian (/)"
                     >
                         <Search className="h-3.5 w-3.5" />
-                        <span className="hidden sm:inline">Cari</span>
-                        <kbd className="hidden rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[10px] text-foreground sm:inline">
-                            /
-                        </kbd>
                     </button>
 
                     <ThemeToggle />
@@ -195,11 +201,14 @@ export default function Navbar() {
                         className="overflow-hidden border-t border-border bg-background md:hidden"
                     >
                         <div className="space-y-1 px-gutter py-3">
-                            {PRIMARY_NAV_ITEMS.map((item) => (
+                            {visibleNavItems.map((item) => (
                                 <Link
                                     key={item.href}
-                                    href={resolveHref(item.href, item.requiresAuth)}
-                                    onClick={() => setMobileOpen(false)}
+                                    href={item.href}
+                                    onClick={() => {
+                                        if (item.href.startsWith("/#")) setActiveSection(item.href.slice(1));
+                                        setMobileOpen(false);
+                                    }}
                                     className="block rounded-md px-3 py-2 text-sm font-medium text-foreground hover:bg-accent"
                                 >
                                     {item.label}

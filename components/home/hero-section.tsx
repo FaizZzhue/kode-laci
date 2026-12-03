@@ -29,7 +29,7 @@ export function HeroSection(props: HeroSectionProps) {
     } = props;
 
     return (
-        <section className="relative overflow-hidden">
+        <section id="hero" className="relative overflow-hidden">
             <div className="h-[340px] w-full [mask-image:linear-gradient(to_bottom,black_92%,transparent_100%)] sm:h-[400px] lg:absolute lg:inset-0 lg:h-full">
                 <Cabinet3DCanvas
                     layout="hero"
