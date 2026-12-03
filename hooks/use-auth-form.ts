@@ -1,12 +1,10 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { extractApiError, loginRequest, registerRequest } from "@/lib/snippet-api";
 
 export function useLoginForm(redirectParam: string | null) {
-    const router = useRouter();
     const { setSessionUser } = useAuth();
 
     const [email, setEmail] = useState("");
@@ -29,10 +27,10 @@ export function useLoginForm(redirectParam: string | null) {
                     ? redirectParam
                     : "/dashboard";
 
-            router.push(safeRedirect);
+            // Full navigation clears any stale Next.js Router Cache redirects cached before login
+            window.location.assign(safeRedirect);
         } catch (err) {
             setError(extractApiError(err, "Login gagal. Periksa email dan password Anda."));
-        } finally {
             setIsSubmitting(false);
         }
     }
@@ -51,7 +49,6 @@ export function useLoginForm(redirectParam: string | null) {
 }
 
 export function useRegisterForm() {
-    const router = useRouter();
     const { setSessionUser } = useAuth();
 
     const [username, setUsername] = useState("");
@@ -69,10 +66,9 @@ export function useRegisterForm() {
         try {
             const user = await registerRequest(username, email, password);
             setSessionUser(user);
-            router.push("/dashboard");
+            window.location.assign("/dashboard");
         } catch (err) {
             setError(extractApiError(err, "Registrasi gagal. Silakan periksa input Anda."));
-        } finally {
             setIsSubmitting(false);
         }
     }

@@ -95,6 +95,7 @@ export default function Navbar() {
                                 <Link
                                     key={item.href}
                                     href={item.href}
+                                    prefetch={item.requiresAuth ? false : undefined}
                                     onClick={() => {
                                         if (item.href.startsWith("/#")) setActiveSection(item.href.slice(1));
                                     }}
@@ -137,6 +138,7 @@ export default function Navbar() {
                         <div className="hidden items-center gap-2 border-l border-border pl-2.5 md:flex">
                             <Link
                                 href="/dashboard"
+                                prefetch={false}
                                 className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-card/70 px-2.5 font-mono text-xs text-foreground transition-colors hover:border-foreground/30"
                             >
                                 <span className="h-1.5 w-1.5 rounded-full bg-led-public" />
@@ -144,6 +146,7 @@ export default function Navbar() {
                             </Link>
                             <Link
                                 href="/snippets/new"
+                                prefetch={false}
                                 className="inline-flex h-8 items-center gap-1 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
                             >
                                 <Plus className="h-3.5 w-3.5" />
@@ -205,6 +208,7 @@ export default function Navbar() {
                                 <Link
                                     key={item.href}
                                     href={item.href}
+                                    prefetch={item.requiresAuth ? false : undefined}
                                     onClick={() => {
                                         if (item.href.startsWith("/#")) setActiveSection(item.href.slice(1));
                                         setMobileOpen(false);

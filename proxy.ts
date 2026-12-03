@@ -19,12 +19,16 @@ export function proxy(request: NextRequest) {
     if (isProtectedPage && !hasSessionCookie) {
         const loginUrl = new URL("/login", request.url);
         loginUrl.searchParams.set("redirect", pathname);
-        return applySecurityHeaders(NextResponse.redirect(loginUrl));
+        const redirectRes = NextResponse.redirect(loginUrl);
+        redirectRes.headers.set("Cache-Control", "no-store, must-revalidate");
+        return applySecurityHeaders(redirectRes);
     }
 
     const isAuthPage = (AUTH_PAGES as readonly string[]).includes(pathname);
     if (isAuthPage && hasSessionCookie) {
-        return applySecurityHeaders(NextResponse.redirect(new URL("/dashboard", request.url)));
+        const redirectRes = NextResponse.redirect(new URL("/dashboard", request.url));
+        redirectRes.headers.set("Cache-Control", "no-store, must-revalidate");
+        return applySecurityHeaders(redirectRes);
     }
 
     return applySecurityHeaders(NextResponse.next());
